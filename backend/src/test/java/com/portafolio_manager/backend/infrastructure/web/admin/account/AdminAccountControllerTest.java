@@ -1,5 +1,6 @@
 package com.portafolio_manager.backend.infrastructure.web.admin.account;
 
+import com.portafolio_manager.backend.application.port.in.audit.RecordAuditEventUseCase;
 import com.portafolio_manager.backend.application.port.in.auth.ChangePasswordCommand;
 import com.portafolio_manager.backend.application.port.in.auth.ChangePasswordUseCase;
 import com.portafolio_manager.backend.application.port.out.auth.RevokedAccessTokenRepositoryPort;
@@ -40,6 +41,9 @@ class AdminAccountControllerTest {
 
     @Autowired
     private JwtEncoder jwtEncoder;
+
+    @MockitoBean
+    private RecordAuditEventUseCase recordAuditEventUseCase;
 
     @MockitoBean
     private ChangePasswordUseCase changePasswordUseCase;

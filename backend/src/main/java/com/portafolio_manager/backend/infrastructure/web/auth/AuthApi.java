@@ -37,7 +37,7 @@ interface AuthApi {
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     @ApiResponse(responseCode = "401", description = "Email o contraseña incorrectos",
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
-    ResponseEntity<TokenResponse> login(LoginRequest request);
+    ResponseEntity<TokenResponse> login(LoginRequest request, HttpServletRequest http);
 
     @Operation(
             summary = "Renovar sesión",

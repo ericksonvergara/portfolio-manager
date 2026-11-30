@@ -1,5 +1,7 @@
 package com.portafolio_manager.backend.infrastructure.config;
 
+import com.portafolio_manager.backend.application.port.in.audit.ListAuditEntriesUseCase;
+import com.portafolio_manager.backend.application.port.in.audit.RecordAuditEventUseCase;
 import com.portafolio_manager.backend.application.port.in.contact.DeleteContactMessageUseCase;
 import com.portafolio_manager.backend.application.port.in.contact.ListContactMessagesUseCase;
 import com.portafolio_manager.backend.application.port.in.contact.MarkContactMessageReadUseCase;
@@ -27,6 +29,7 @@ import com.portafolio_manager.backend.application.port.in.technology.ListAdminTe
 import com.portafolio_manager.backend.application.port.in.technology.ListTechnologiesUseCase;
 import com.portafolio_manager.backend.application.port.in.technology.UpdateTechnologyUseCase;
 import com.portafolio_manager.backend.application.port.in.visit.RegisterVisitUseCase;
+import com.portafolio_manager.backend.application.port.out.audit.AuditLogRepositoryPort;
 import com.portafolio_manager.backend.application.port.out.contact.ContactMessageRepositoryPort;
 import com.portafolio_manager.backend.application.port.out.contact.ContactNotifierPort;
 import com.portafolio_manager.backend.application.port.out.contact.ContactRateLimiterPort;
@@ -35,9 +38,12 @@ import com.portafolio_manager.backend.application.port.out.image.ImageStoragePor
 import com.portafolio_manager.backend.application.port.out.profile.ProfileRepositoryPort;
 import com.portafolio_manager.backend.application.port.out.project.ProjectRepositoryPort;
 import com.portafolio_manager.backend.application.port.out.technology.TechnologyRepositoryPort;
+import com.portafolio_manager.backend.application.port.out.user.UserRepositoryPort;
 import com.portafolio_manager.backend.application.port.out.visit.GeoLocationPort;
 import com.portafolio_manager.backend.application.port.out.visit.VisitDeduplicatorPort;
 import com.portafolio_manager.backend.application.port.out.visit.VisitRepositoryPort;
+import com.portafolio_manager.backend.application.service.audit.ListAuditEntriesService;
+import com.portafolio_manager.backend.application.service.audit.RecordAuditEventService;
 import com.portafolio_manager.backend.application.service.contact.DeleteContactMessageService;
 import com.portafolio_manager.backend.application.service.contact.ListContactMessagesService;
 import com.portafolio_manager.backend.application.service.contact.MarkContactMessageReadService;
@@ -258,5 +264,19 @@ public class PortfolioConfig {
             StatisticsProperties statistics
     ) {
         return new GetDashboardService(dashboardRepository, clock, statistics.timezone());
+    }
+
+    @Bean
+    RecordAuditEventUseCase recordAuditEventUseCase(
+            AuditLogRepositoryPort auditLog,
+            UserRepositoryPort userRepository,
+            Clock clock
+    ) {
+        return new RecordAuditEventService(auditLog, userRepository, clock);
+    }
+
+    @Bean
+    ListAuditEntriesUseCase listAuditEntriesUseCase(AuditLogRepositoryPort auditLog) {
+        return new ListAuditEntriesService(auditLog);
     }
 }

@@ -7,7 +7,9 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.util.List;
 
@@ -39,7 +41,11 @@ interface AdminProjectApi {
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     @ApiResponse(responseCode = "409", description = "Ya existe un proyecto con ese nombre (RN001)",
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
-    ResponseEntity<AdminProjectResponse> createProject(ProjectRequest request);
+    ResponseEntity<AdminProjectResponse> createProject(
+            ProjectRequest request,
+            @Parameter(hidden = true) Jwt jwt,
+            HttpServletRequest http
+    );
 
     @Operation(
             summary = "Consultar un proyecto",
@@ -66,7 +72,9 @@ interface AdminProjectApi {
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     AdminProjectResponse updateProject(
             @Parameter(description = "Id del proyecto", example = "7") Long id,
-            ProjectRequest request
+            ProjectRequest request,
+            @Parameter(hidden = true) Jwt jwt,
+            HttpServletRequest http
     );
 
     @Operation(
@@ -77,7 +85,11 @@ interface AdminProjectApi {
     @ApiResponse(responseCode = "204", description = "Proyecto eliminado")
     @ApiResponse(responseCode = "404", description = "No existe un proyecto con ese id",
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
-    ResponseEntity<Void> deleteProject(@Parameter(description = "Id del proyecto", example = "7") Long id);
+    ResponseEntity<Void> deleteProject(
+            @Parameter(description = "Id del proyecto", example = "7") Long id,
+            @Parameter(hidden = true) Jwt jwt,
+            HttpServletRequest http
+    );
 
     @Operation(
             summary = "Activar o desactivar un proyecto",
