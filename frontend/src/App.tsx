@@ -7,6 +7,7 @@ import { ProtectedRoute } from './features/auth/ProtectedRoute'
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage'
 import { AccountPage } from './pages/admin/AccountPage'
 import { AdminProjectsPage } from './pages/admin/AdminProjectsPage'
+import { AuditPage } from './pages/admin/AuditPage'
 import { DashboardPage } from './pages/admin/DashboardPage'
 import { EditProjectPage } from './pages/admin/EditProjectPage'
 import { MessagesPage } from './pages/admin/MessagesPage'
@@ -48,6 +49,7 @@ function App() {
             <Route path="tecnologias" element={<TechnologiesPage />} />
             <Route path="perfil" element={<ProfilePage />} />
             <Route path="mensajes" element={<MessagesPage />} />
+            <Route path="auditoria" element={<AuditPage />} />
             <Route path="cuenta" element={<AccountPage />} />
           </Route>
         </Routes>

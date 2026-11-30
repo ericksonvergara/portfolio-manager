@@ -1,5 +1,6 @@
 package com.portafolio_manager.backend.infrastructure.web.auth;
 
+import com.portafolio_manager.backend.application.port.in.audit.RecordAuditEventUseCase;
 import com.portafolio_manager.backend.application.port.in.auth.AuthenticationResult;
 import com.portafolio_manager.backend.application.port.in.auth.LoginCommand;
 import com.portafolio_manager.backend.application.port.in.auth.LoginUseCase;
@@ -8,6 +9,8 @@ import com.portafolio_manager.backend.application.port.in.auth.LogoutUseCase;
 import com.portafolio_manager.backend.application.port.in.auth.RequestPasswordResetUseCase;
 import com.portafolio_manager.backend.application.port.in.auth.ResetPasswordCommand;
 import com.portafolio_manager.backend.application.port.in.auth.ResetPasswordUseCase;
+import com.portafolio_manager.backend.domain.audit.AuditAction;
+import com.portafolio_manager.backend.domain.audit.AuditEvent;
 import com.portafolio_manager.backend.domain.auth.InvalidPasswordResetTokenException;
 import com.portafolio_manager.backend.domain.user.WeakPasswordException;
 import com.portafolio_manager.backend.application.port.in.auth.RefreshSessionUseCase;
@@ -60,6 +63,9 @@ class AuthControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private RecordAuditEventUseCase recordAuditEventUseCase;
 
     @MockitoBean
     private LoginUseCase loginUseCase;
@@ -121,12 +127,17 @@ class AuthControllerTest {
         when(loginUseCase.execute(any())).thenThrow(new InvalidCredentialsException());
 
         mockMvc.perform(post("/api/auth/login")
+                        .header("X-Real-IP", "203.0.113.9")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"email": "admin@example.com", "password": "Wrong#1"}
                                 """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid email or password"));
+
+        // HU024: the failed attempt is recorded with the address tried and where it came from.
+        verify(recordAuditEventUseCase).execute(
+                AuditEvent.of(AuditAction.LOGIN_FAILED, null, "admin@example.com", "203.0.113.9"));
     }
 
     @Test

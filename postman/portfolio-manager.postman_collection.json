@@ -3062,6 +3062,206 @@
       ]
     },
     {
+      "name": "Administración - Auditoría",
+      "description": "Auditoría (HU024): registra inicios de sesión (también los fallidos), creación, edición y eliminación de proyectos y cambios de contraseña, con fecha, usuario e IP. La carpeta provoca un login fallido con un correo inexistente y comprueba que queda registrado, y que el borrado del proyecto de la carpeta de proyectos también. Es solo lectura: los registros que crea no se pueden borrar.",
+      "item": [
+        {
+          "name": "01 · Login con un correo inexistente → 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('auditUnknownEmail', `postman.audit.${Date.now()}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{auditUnknownEmail}}\",\n  \"password\": \"NoExiste#123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "02 · Login (auditoría) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "03 · Consultar la auditoría sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/audit"
+          }
+        },
+        {
+          "name": "04 · El login fallido quedó registrado → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+                  "const entry = pm.response.json().items.find((e) => e.actorEmail === pm.collectionVariables.get('auditUnknownEmail'));",
+                  "pm.test('Con el correo intentado, sin usuario y con IP (HU024)', () => {",
+                  "  pm.expect(entry, 'registro del login fallido').to.exist;",
+                  "  pm.expect(entry.action).to.eql('LOGIN_FAILED');",
+                  "  pm.expect(entry.userId).to.be.null;",
+                  "  pm.expect(entry.ip).to.be.a('string').and.not.empty;",
+                  "  pm.expect(new Date(entry.occurredAt).getTime()).to.not.be.NaN;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/audit?action=LOGIN_FAILED&size=20"
+          }
+        },
+        {
+          "name": "05 · Lo más reciente va primero: el login de esta carpeta → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Empieza por el login correcto, con el usuario', () => {",
+                  "  pm.expect(page.items[0].action).to.eql('LOGIN_SUCCEEDED');",
+                  "  pm.expect(page.items[0].actorEmail).to.eql(pm.environment.get('adminEmail').toLowerCase());",
+                  "  pm.expect(page.items[0].userId).to.be.a('number');",
+                  "});",
+                  "pm.test('Pagina de 5 en 5', () => {",
+                  "  pm.expect(page.size).to.eql(5);",
+                  "  pm.expect(page.items.length).to.be.at.most(5);",
+                  "  pm.expect(page.totalPages).to.eql(Math.ceil(page.totalItems / 5));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/audit?size=5"
+          }
+        },
+        {
+          "name": "06 · El borrado del proyecto de prueba quedó registrado → 200",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Needs the project deleted by the 'Administración - Proyectos' folder; skipped when run alone.",
+                  "if (!pm.collectionVariables.get('adminProjectId')) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+                  "const entry = pm.response.json().items.find((e) => e.targetId === Number(pm.collectionVariables.get('adminProjectId')));",
+                  "pm.test('Con el nombre que tenía el proyecto', () => {",
+                  "  pm.expect(entry, 'registro del borrado').to.exist;",
+                  "  pm.expect(entry.targetType).to.eql('PROJECT');",
+                  "  pm.expect(entry.targetName).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/audit?action=PROJECT_DELETED&size=20"
+          }
+        },
+        {
+          "name": "07 · Pedir más de 100 registros por página → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/audit?size=101"
+          }
+        }
+      ]
+    },
+    {
       "name": "Recuperación de contraseña",
       "description": "Recuperación por correo (HU010). Necesita `mailpitUrl` en el entorno: Mailpit atrapa el correo y la colección lee el enlace desde su API. La contraseña nueva es `adminPassword` misma, así que las credenciales no cambian. Sin `mailpitUrl`, las peticiones que dependen del correo se saltan.",
       "item": [
@@ -3618,6 +3818,7 @@
     { "key": "contactEmail", "value": "", "description": "Visitor email used by the contact folder." },
     { "key": "contactSent", "value": "", "description": "'true' when the contact message was accepted (not 429)." },
     { "key": "contactMessageId", "value": "", "description": "Id of that message in the inbox." },
-    { "key": "dashboardLoginAt", "value": "", "description": "When the dashboard folder logged in (HU012)." }
+    { "key": "dashboardLoginAt", "value": "", "description": "When the dashboard folder logged in (HU012)." },
+    { "key": "auditUnknownEmail", "value": "", "description": "Address of the failed login made by the audit folder (HU024)." }
   ]
 }

@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: '/admin/tecnologias', label: 'Tecnologías' },
   { to: '/admin/perfil', label: 'Perfil' },
   { to: '/admin/mensajes', label: 'Mensajes' },
+  { to: '/admin/auditoria', label: 'Auditoría' },
   { to: '/admin/cuenta', label: 'Cuenta' },
 ]
 

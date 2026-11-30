@@ -1,5 +1,6 @@
 package com.portafolio_manager.backend.infrastructure.web;
 
+import com.portafolio_manager.backend.domain.audit.InvalidAuditQueryException;
 import com.portafolio_manager.backend.domain.auth.InvalidCredentialsException;
 import com.portafolio_manager.backend.domain.auth.InvalidPasswordResetTokenException;
 import com.portafolio_manager.backend.domain.auth.InvalidRefreshTokenException;
@@ -82,6 +83,7 @@ public class GlobalExceptionHandler {
             InvalidTechnologyException.class,
             InvalidProfileException.class,
             InvalidContactMessageException.class,
+            InvalidAuditQueryException.class,
             WeakPasswordException.class,
             InvalidPasswordResetTokenException.class,
             // 400, not 401: the frontend treats a 401 as an expired session.

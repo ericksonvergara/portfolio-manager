@@ -1,5 +1,6 @@
 package com.portafolio_manager.backend.infrastructure.web.admin.project;
 
+import com.portafolio_manager.backend.application.port.in.audit.RecordAuditEventUseCase;
 import com.portafolio_manager.backend.application.port.in.project.CreateProjectUseCase;
 import com.portafolio_manager.backend.application.port.in.project.DeleteProjectUseCase;
 import com.portafolio_manager.backend.application.port.in.project.GetAdminProjectUseCase;
@@ -7,6 +8,8 @@ import com.portafolio_manager.backend.application.port.in.project.ListAdminProje
 import com.portafolio_manager.backend.application.port.in.project.SetProjectPublicationUseCase;
 import com.portafolio_manager.backend.application.port.in.project.UpdateProjectUseCase;
 import com.portafolio_manager.backend.application.port.out.auth.RevokedAccessTokenRepositoryPort;
+import com.portafolio_manager.backend.domain.audit.AuditAction;
+import com.portafolio_manager.backend.domain.audit.AuditEvent;
 import com.portafolio_manager.backend.domain.project.AdminProject;
 import com.portafolio_manager.backend.domain.project.DuplicateProjectNameException;
 import com.portafolio_manager.backend.domain.project.ProjectDraft;
@@ -36,7 +39,8 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -78,6 +82,9 @@ class AdminProjectControllerTest {
 
     @Autowired
     private JwtEncoder jwtEncoder;
+
+    @MockitoBean
+    private RecordAuditEventUseCase recordAuditEventUseCase;
 
     @MockitoBean
     private ListAdminProjectsUseCase listAdminProjectsUseCase;
@@ -225,14 +232,23 @@ class AdminProjectControllerTest {
 
     @Test
     void shouldDeleteAProjectOrAnswerNotFound() throws Exception {
-        doThrow(ProjectNotFoundException.withId(8L)).when(deleteProjectUseCase).execute(8L);
+        when(getAdminProjectUseCase.execute(7L)).thenReturn(CREATED);
+        when(getAdminProjectUseCase.execute(8L)).thenThrow(ProjectNotFoundException.withId(8L));
 
-        mockMvc.perform(delete("/api/admin/projects/7").header(HttpHeaders.AUTHORIZATION, bearer("ADMIN")))
+        mockMvc.perform(delete("/api/admin/projects/7")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("ADMIN"))
+                        .header("X-Real-IP", "203.0.113.9"))
                 .andExpect(status().isNoContent());
         verify(deleteProjectUseCase).execute(7L);
+        // HU024: the trail keeps the name the deleted project had.
+        verify(recordAuditEventUseCase).execute(argThat((AuditEvent event) ->
+                event.action() == AuditAction.PROJECT_DELETED && event.targetId() == 7L
+                        && "Sistema ERP".equals(event.targetName()) && "203.0.113.9".equals(event.ip())));
 
         mockMvc.perform(delete("/api/admin/projects/8").header(HttpHeaders.AUTHORIZATION, bearer("ADMIN")))
                 .andExpect(status().isNotFound());
+        verify(deleteProjectUseCase, never()).execute(8L);
+        verify(recordAuditEventUseCase, times(1)).execute(any(AuditEvent.class));
     }
 
     @Test
