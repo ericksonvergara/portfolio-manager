@@ -3,6 +3,7 @@ package com.portafolio_manager.backend.infrastructure.web.visit;
 import com.portafolio_manager.backend.application.port.in.visit.RegisterVisitUseCase;
 import com.portafolio_manager.backend.application.port.out.auth.RevokedAccessTokenRepositoryPort;
 import com.portafolio_manager.backend.domain.project.ProjectNotFoundException;
+import com.portafolio_manager.backend.domain.visit.TooManyVisitsException;
 import com.portafolio_manager.backend.domain.visit.VisitRequest;
 import com.portafolio_manager.backend.infrastructure.security.SecurityConfig;
 import com.portafolio_manager.backend.infrastructure.security.jwt.TestJwt;
@@ -73,5 +74,12 @@ class VisitControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(registerVisitUseCase);
+    }
+
+    @Test
+    void shouldAnswerTooManyRequestsOverTheLimit() throws Exception {
+        when(registerVisitUseCase.execute(any(VisitRequest.class))).thenThrow(new TooManyVisitsException());
+        mockMvc.perform(post("/api/public/visits").header("X-Real-IP", "190.25.14.77"))
+                .andExpect(status().isTooManyRequests());
     }
 }

@@ -20,7 +20,7 @@ class InMemoryVisitDeduplicatorTest {
 
     private final MutableClock clock = new MutableClock(Instant.parse("2026-11-05T10:00:00Z"));
     private final InMemoryVisitDeduplicator deduplicator = new InMemoryVisitDeduplicator(
-            new VisitProperties(Path.of("none.mmdb"), Duration.ofMinutes(30)), clock);
+            new VisitProperties(Path.of("none.mmdb"), Duration.ofMinutes(30), 60, Duration.ofMinutes(1)), clock);
 
     @Test
     void shouldCountOnlyTheFirstVisitOfTheWindow() {
@@ -70,7 +70,7 @@ class InMemoryVisitDeduplicatorTest {
 
     @Test
     void shouldRejectAnInvalidWindow() {
-        assertThatThrownBy(() -> new VisitProperties(Path.of("none.mmdb"), Duration.ZERO))
+        assertThatThrownBy(() -> new VisitProperties(Path.of("none.mmdb"), Duration.ZERO, 60, Duration.ofMinutes(1)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("VISIT_DEDUP_WINDOW");
     }

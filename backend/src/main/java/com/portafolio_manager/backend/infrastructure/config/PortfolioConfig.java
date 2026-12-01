@@ -41,6 +41,7 @@ import com.portafolio_manager.backend.application.port.out.technology.Technology
 import com.portafolio_manager.backend.application.port.out.user.UserRepositoryPort;
 import com.portafolio_manager.backend.application.port.out.visit.GeoLocationPort;
 import com.portafolio_manager.backend.application.port.out.visit.VisitDeduplicatorPort;
+import com.portafolio_manager.backend.application.port.out.visit.VisitRateLimiterPort;
 import com.portafolio_manager.backend.application.port.out.visit.VisitRepositoryPort;
 import com.portafolio_manager.backend.application.service.audit.ListAuditEntriesService;
 import com.portafolio_manager.backend.application.service.audit.RecordAuditEventService;
@@ -252,9 +253,11 @@ public class PortfolioConfig {
             ProjectRepositoryPort projectRepository,
             GeoLocationPort geoLocation,
             VisitDeduplicatorPort deduplicator,
+            VisitRateLimiterPort rateLimiter,
             Clock clock
     ) {
-        return new RegisterVisitService(visitRepository, projectRepository, geoLocation, deduplicator, clock);
+        return new RegisterVisitService(
+                visitRepository, projectRepository, geoLocation, deduplicator, rateLimiter, clock);
     }
 
     @Bean

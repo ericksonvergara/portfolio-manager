@@ -83,6 +83,9 @@ app:
     geoip-database: ${GEOIP_DATABASE:/app/geoip/dbip-country-lite.mmdb}
     # Reopening the same page within this time does not count as a new visit (HU027).
     dedup-window: ${VISIT_DEDUP_WINDOW:30m}
+    # Visits one IP may register per window; above it, 429 (HT015). A visitor opens a few pages a minute.
+    rate-limit-max: ${VISIT_RATE_LIMIT_MAX:60}
+    rate-limit-window: ${VISIT_RATE_LIMIT_WINDOW:1m}
 
   statistics:
     # Where "today" and "this month" of the dashboard start (HU013).

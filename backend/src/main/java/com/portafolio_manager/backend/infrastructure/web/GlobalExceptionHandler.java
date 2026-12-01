@@ -23,6 +23,7 @@ import com.portafolio_manager.backend.domain.technology.TechnologyNotFoundExcept
 import com.portafolio_manager.backend.domain.user.IncorrectPasswordException;
 import com.portafolio_manager.backend.domain.user.UnchangedPasswordException;
 import com.portafolio_manager.backend.domain.user.WeakPasswordException;
+import com.portafolio_manager.backend.domain.visit.TooManyVisitsException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -56,7 +57,7 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(TooManyContactMessagesException.class)
+    @ExceptionHandler({TooManyContactMessagesException.class, TooManyVisitsException.class})
     ResponseEntity<ApiErrorResponse> handleTooManyRequests(RuntimeException exception, HttpServletRequest request) {
         return error(HttpStatus.TOO_MANY_REQUESTS, exception.getMessage(), request);
     }

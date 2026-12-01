@@ -28,6 +28,10 @@ interface VisitApi {
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     @ApiResponse(responseCode = "404", description = "No hay un proyecto publicado con ese slug",
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "429",
+            description = "Demasiadas visitas desde la misma IP en la ventana (VISIT_RATE_LIMIT_MAX por "
+                    + "VISIT_RATE_LIMIT_WINDOW); inténtalo más tarde",
+            content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     ResponseEntity<Void> registerVisit(
             VisitBody body,
             @Parameter(hidden = true) String userAgent,

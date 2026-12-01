@@ -3,8 +3,10 @@ package com.portafolio_manager.backend.application.service.visit;
 import com.portafolio_manager.backend.application.port.out.project.ProjectRepositoryPort;
 import com.portafolio_manager.backend.application.port.out.visit.GeoLocationPort;
 import com.portafolio_manager.backend.application.port.out.visit.VisitDeduplicatorPort;
+import com.portafolio_manager.backend.application.port.out.visit.VisitRateLimiterPort;
 import com.portafolio_manager.backend.application.port.out.visit.VisitRepositoryPort;
 import com.portafolio_manager.backend.domain.project.ProjectNotFoundException;
+import com.portafolio_manager.backend.domain.visit.TooManyVisitsException;
 import com.portafolio_manager.backend.domain.visit.Visit;
 import com.portafolio_manager.backend.domain.visit.VisitRequest;
 import com.portafolio_manager.backend.domain.visit.VisitorAgent;
@@ -34,12 +36,15 @@ class RegisterVisitServiceTest {
     private final ProjectRepositoryPort projectRepository = mock(ProjectRepositoryPort.class);
     private final GeoLocationPort geoLocation = mock(GeoLocationPort.class);
     private final VisitDeduplicatorPort deduplicator = mock(VisitDeduplicatorPort.class);
+    private final VisitRateLimiterPort rateLimiter = mock(VisitRateLimiterPort.class);
     private final RegisterVisitService service = new RegisterVisitService(
-            visitRepository, projectRepository, geoLocation, deduplicator, Clock.fixed(NOW, ZoneOffset.UTC));
+            visitRepository, projectRepository, geoLocation, deduplicator, rateLimiter,
+            Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
-    void everyVisitIsNewByDefault() {
+    void everyVisitIsNewAndWithinTheLimitByDefault() {
         when(deduplicator.isFirstInWindow(any(VisitRequest.class))).thenReturn(true);
+        when(rateLimiter.tryAcquire(any())).thenReturn(true);
     }
 
     @Test
@@ -78,5 +83,14 @@ class RegisterVisitServiceTest {
         service.execute(new VisitRequest("190.25.14.77", CHROME_ON_WINDOWS, null));
 
         verifyNoInteractions(visitRepository, geoLocation);
+    }
+
+    @Test
+    void shouldTurnAwayAVisitOverTheLimitBeforeTouchingTheDatabase() {
+        when(rateLimiter.tryAcquire("190.25.14.77")).thenReturn(false);
+
+        assertThatThrownBy(() -> service.execute(new VisitRequest("190.25.14.77", CHROME_ON_WINDOWS, "sistema-erp")))
+                .isInstanceOf(TooManyVisitsException.class);
+        verifyNoInteractions(projectRepository, deduplicator, geoLocation, visitRepository);
     }
 }

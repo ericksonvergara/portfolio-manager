@@ -140,6 +140,23 @@ class VisitIntegrationTest extends AbstractPostgresIntegrationTest {
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM visits", Long.class)).isZero();
     }
 
+    @Test
+    void shouldLimitTheVisitsOfOneAddress() throws Exception {
+        // Default VISIT_RATE_LIMIT_MAX: 60 per minute. Reloads count too: the limit is checked first.
+        for (int i = 0; i < 60; i++) {
+            mockMvc.perform(post("/api/public/visits").header("X-Real-IP", "203.0.113.60"))
+                    .andExpect(status().isAccepted());
+        }
+        mockMvc.perform(post("/api/public/visits").header("X-Real-IP", "203.0.113.60"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.status").value(429));
+        // Another visitor is not affected.
+        mockMvc.perform(post("/api/public/visits").header("X-Real-IP", "203.0.113.61"))
+                .andExpect(status().isAccepted());
+
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM visits", Long.class)).isEqualTo(2);
+    }
+
     private void visitProject(String slug, String ip) throws Exception {
         mockMvc.perform(post("/api/public/visits")
                         .header("X-Real-IP", ip)

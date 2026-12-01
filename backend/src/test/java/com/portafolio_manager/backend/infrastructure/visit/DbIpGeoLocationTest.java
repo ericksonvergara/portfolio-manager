@@ -33,6 +33,6 @@ class DbIpGeoLocationTest {
     }
 
     private static VisitProperties properties(Path database) {
-        return new VisitProperties(database, Duration.ofMinutes(30));
+        return new VisitProperties(database, Duration.ofMinutes(30), 60, Duration.ofMinutes(1));
     }
 }
