@@ -3004,6 +3004,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Responde en menos de 2 segundos (HT014)', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
                   "const dashboard = pm.response.json();",
                   "pm.test('Trae los totales (HU012)', () => {",
                   "  pm.expect(dashboard.totalProjects).to.be.a('number').and.at.least(0);",
