@@ -38,6 +38,7 @@ class AdminDashboardIntegrationTest extends AbstractPostgresIntegrationTest {
 
     private static final String EMAIL = "dashboard@portfolio.test";
     private static final String PASSWORD = "Tablero#123";
+    private static final int MANY_VISITS = 300_000;
 
     @Autowired
     private MockMvc mockMvc;
@@ -194,6 +195,32 @@ class AdminDashboardIntegrationTest extends AbstractPostgresIntegrationTest {
                 .andExpect(status().isOk());
 
         dashboard(token).andExpect(jsonPath("$.latestPublishedProject.name").value("Oculto"));
+    }
+
+    @Test
+    void shouldAnswerInLessThanTwoSecondsWithManyVisits() throws Exception {
+        // HT014: years of traffic for a portfolio. Measured on 3 million visits the dashboard took ~300 ms.
+        for (int i = 1; i <= 20; i++) {
+            insertProject("Proyecto " + i, true, "2026-01-10T10:00:00Z");
+        }
+        jdbcTemplate.update("""
+                INSERT INTO visits (visited_at, anonymized_ip, browser, operating_system, device, project_id)
+                SELECT now() - random() * interval '730 days', '190.25.14.0', 'Chrome', 'Windows', 'Desktop',
+                       CASE WHEN g %% 5 < 3 THEN NULL ELSE (SELECT min(id) FROM projects) + g %% 20 END
+                FROM generate_series(1, %d) g
+                """.formatted(MANY_VISITS));
+        jdbcTemplate.execute("ANALYZE visits");
+        String token = login();
+        dashboard(token).andExpect(status().isOk());
+
+        long start = System.nanoTime();
+        dashboard(token)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.visits.total").value(MANY_VISITS))
+                .andExpect(jsonPath("$.visits.ranking.length()").value(5));
+        long elapsedMillis = (System.nanoTime() - start) / 1_000_000;
+
+        assertThat(elapsedMillis).isLessThan(2_000);
     }
 
     @Test

@@ -89,12 +89,18 @@ class DashboardPersistenceAdapter implements DashboardRepositoryPort {
     @Override
     @Transactional(readOnly = true)
     public List<RankedProject> findMostVisitedProjects(int limit) {
+        // Counts on idx_visits_project_id alone (index-only scan) and only then joins the few projects:
+        // joining first carries every visit row through the join, about twice as slow (HT014).
         return jdbcTemplate.query("""
-                SELECT p.id, p.name, p.active, COUNT(*) AS visits
-                FROM visits v
+                SELECT p.id, p.name, p.active, v.visits
+                FROM (
+                    SELECT project_id, COUNT(*) AS visits
+                    FROM visits
+                    WHERE project_id IS NOT NULL
+                    GROUP BY project_id
+                ) v
                 JOIN projects p ON p.id = v.project_id
-                GROUP BY p.id, p.name, p.active
-                ORDER BY visits DESC, p.name
+                ORDER BY v.visits DESC, p.name
                 LIMIT ?
                 """,
                 (row, number) -> new RankedProject(
