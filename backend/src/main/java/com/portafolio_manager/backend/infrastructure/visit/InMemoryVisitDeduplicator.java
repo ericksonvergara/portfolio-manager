@@ -36,7 +36,8 @@ class InMemoryVisitDeduplicator implements VisitDeduplicatorPort {
 
     private final VisitProperties properties;
     private final Clock clock;
-    private final SecretKeySpec key;
+    /** A Mac is not thread-safe and costly to create: each request thread keeps its own, already keyed. */
+    private final ThreadLocal<Mac> mac;
 
     /** Fingerprint and end of its window. Entries never change, so the insertion order is the expiry order. */
     private final Map<String, Instant> visitors = new LinkedHashMap<>();
@@ -46,15 +47,21 @@ class InMemoryVisitDeduplicator implements VisitDeduplicatorPort {
         this.clock = clock;
         byte[] secret = new byte[KEY_BYTES];
         new SecureRandom().nextBytes(secret);
-        this.key = new SecretKeySpec(secret, ALGORITHM);
+        SecretKeySpec key = new SecretKeySpec(secret, ALGORITHM);
+        this.mac = ThreadLocal.withInitial(() -> newMac(key));
     }
 
     @Override
-    public synchronized boolean isFirstInWindow(VisitRequest request) {
+    public boolean isFirstInWindow(VisitRequest request) {
+        // The HMAC is the slow part and needs no shared state: computed before taking the lock, so
+        // concurrent visits only queue for the map lookup itself (HT015).
+        return isFirstInWindow(fingerprint(request));
+    }
+
+    private synchronized boolean isFirstInWindow(String fingerprint) {
         Instant now = clock.instant();
         forgetExpired(now);
 
-        String fingerprint = fingerprint(request);
         if (visitors.containsKey(fingerprint)) {
             return false;
         }
@@ -76,10 +83,14 @@ class InMemoryVisitDeduplicator implements VisitDeduplicatorPort {
 
     private String fingerprint(VisitRequest request) {
         String visit = request.clientIp() + SEPARATOR + request.userAgent() + SEPARATOR + request.projectSlug();
+        return Base64.getEncoder().encodeToString(mac.get().doFinal(visit.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static Mac newMac(SecretKeySpec key) {
         try {
             Mac mac = Mac.getInstance(ALGORITHM);
             mac.init(key);
-            return Base64.getEncoder().encodeToString(mac.doFinal(visit.getBytes(StandardCharsets.UTF_8)));
+            return mac;
         } catch (GeneralSecurityException exception) {
             throw new IllegalStateException("HmacSHA256 is not available", exception);
         }
