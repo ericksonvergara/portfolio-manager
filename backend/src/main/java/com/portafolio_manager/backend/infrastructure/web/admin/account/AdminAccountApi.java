@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
 
@@ -28,5 +29,9 @@ interface AdminAccountApi {
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     @ApiResponse(responseCode = "401", description = "Sin token o con un token inválido",
             content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
-    ResponseEntity<Void> changePassword(@Parameter(hidden = true) Jwt jwt, ChangePasswordRequest request);
+    ResponseEntity<Void> changePassword(
+            @Parameter(hidden = true) Jwt jwt,
+            ChangePasswordRequest request,
+            HttpServletRequest http
+    );
 }
