@@ -4,8 +4,8 @@
   ----------- ---------------------------
   Proyecto    Portfolio Manager
   Documento   06-branching-strategy.md
-  Versión     1.8
-  Fecha       2026-10-30
+  Versión     1.9
+  Fecha       2026-12-02
   Estado      Aprobado
 
 ------------------------------------------------------------------------
@@ -296,7 +296,31 @@ branches*):
 -   Require status checks to pass: `Validate branch name` y
     `Quality Gate`. `Quality Gate` solo pasa si pasan `Backend`,
     `Frontend` y `Smoke Test - Docker & Postman` (stack completo con
-    Docker Compose y la colección de Postman con Newman).
+    Docker Compose y la colección de Postman con Newman). Se ejecuta
+    siempre y falla si alguno de los tres falla o se cancela: con un
+    `needs` simple quedaría *skipped*, y GitHub da por buena una
+    comprobación requerida que se omite.
+
+## Qué ejecuta el CI
+
+El workflow `ci.yml` corre en cada push a las ramas de trabajo y
+permanentes, y en cada Pull Request hacia `develop`, `qa` y `main`:
+
+-   **Backend - Build & Test**: `./gradlew clean build` (compila, corre
+    las pruebas unitarias y de integración, exige un 80 % de cobertura
+    de líneas y ramas en `domain` y `application` y genera el jar).
+-   **Frontend - Build & Test**: `npm ci`, lint (ESLint), formato
+    (Prettier), pruebas con cobertura (Vitest) y build (`tsc -b` y
+    Vite).
+-   **Smoke Test - Docker & Postman**: levanta el stack con Docker
+    Compose, comprueba las páginas y corre la colección de Postman con
+    Newman.
+
+Cada job publica sus resultados (pruebas, fallos y cobertura) en el
+resumen de la ejecución (*Actions → run → Summary*), anota los tests
+fallidos en el Pull Request y sube los informes completos como
+artefactos (`backend-test-reports`, `frontend-test-reports`,
+`newman-results`) durante 14 días.
 
 ------------------------------------------------------------------------
 
@@ -330,3 +354,7 @@ branches*):
                          variables opcionales (comentadas en
                          `.env.example`), que un entorno real suele
                          necesitar.
+  1.9       2026-12-02   El CI publica resultados y cobertura de cada
+                         job; lint y formato del frontend; build del
+                         backend con jar; Quality Gate falla si un
+                         job falla o se cancela (HT016, HT017).
