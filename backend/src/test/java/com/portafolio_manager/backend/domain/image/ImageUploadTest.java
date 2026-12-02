@@ -55,4 +55,12 @@ class ImageUploadTest {
         assertThatThrownBy(() -> new ImageUpload(PNG, "portada.png", "image/jpeg").validate(MAX))
                 .hasMessage("The file type does not match its content");
     }
+
+    @Test
+    void shouldNotDetectAFormatInAFileShorterThanItsSignature() {
+        // Three bytes of a PNG header: too short for PNG, and not a JPEG either.
+        assertThat(ImageFormat.detect(new byte[]{(byte) 0x89, 'P', 'N'})).isEmpty();
+        assertThat(ImageFormat.detect(new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF})).contains(ImageFormat.JPEG);
+        assertThat(ImageFormat.detect(new byte[0])).isEmpty();
+    }
 }

@@ -13,6 +13,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -43,5 +44,28 @@ class DeleteProjectServiceTest {
                 .hasMessage("No project with id 8");
         verify(projectRepository, never()).delete(8L);
         verify(storage, never()).delete(any());
+    }
+
+    @Test
+    void shouldKeepTheFilesWhenTheRowCouldNotBeDeleted() {
+        // Deleted by another request in between: the files are not ours to remove anymore.
+        when(projectRepository.findForAdmin(7L)).thenReturn(Optional.of(
+                ProjectImageServicesTest.project("/uploads/cover.png", false, List.of())));
+        when(projectRepository.delete(7L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.execute(7L)).isInstanceOf(ProjectNotFoundException.class);
+        verify(storage, never()).delete(any());
+    }
+
+    @Test
+    void shouldDeleteOnlyTheGalleryWhenThereIsNoCover() {
+        when(projectRepository.findForAdmin(7L)).thenReturn(Optional.of(ProjectImageServicesTest.project(
+                null, false, List.of(new GalleryImage(12L, "/uploads/g.png", null)))));
+        when(projectRepository.delete(7L)).thenReturn(true);
+
+        service.execute(7L);
+
+        verify(storage).delete("/uploads/g.png");
+        verify(storage, times(1)).delete(any());
     }
 }
