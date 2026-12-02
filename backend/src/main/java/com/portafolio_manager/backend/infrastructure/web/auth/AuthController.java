@@ -1,5 +1,6 @@
 package com.portafolio_manager.backend.infrastructure.web.auth;
 
+import com.portafolio_manager.backend.application.port.in.audit.RecordAuditEventUseCase;
 import com.portafolio_manager.backend.application.port.in.auth.AuthenticationResult;
 import com.portafolio_manager.backend.application.port.in.auth.LoginCommand;
 import com.portafolio_manager.backend.application.port.in.auth.LoginUseCase;
@@ -9,6 +10,10 @@ import com.portafolio_manager.backend.application.port.in.auth.RefreshSessionUse
 import com.portafolio_manager.backend.application.port.in.auth.RequestPasswordResetUseCase;
 import com.portafolio_manager.backend.application.port.in.auth.ResetPasswordCommand;
 import com.portafolio_manager.backend.application.port.in.auth.ResetPasswordUseCase;
+import com.portafolio_manager.backend.domain.audit.AuditAction;
+import com.portafolio_manager.backend.domain.audit.AuditEvent;
+import com.portafolio_manager.backend.domain.auth.InvalidCredentialsException;
+import com.portafolio_manager.backend.infrastructure.web.ClientIp;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -32,6 +37,7 @@ class AuthController implements AuthApi {
     private final RequestPasswordResetUseCase requestPasswordResetUseCase;
     private final ResetPasswordUseCase resetPasswordUseCase;
     private final RefreshTokenCookieFactory cookieFactory;
+    private final RecordAuditEventUseCase recordAuditEventUseCase;
 
     AuthController(
             LoginUseCase loginUseCase,
@@ -39,7 +45,8 @@ class AuthController implements AuthApi {
             LogoutUseCase logoutUseCase,
             RequestPasswordResetUseCase requestPasswordResetUseCase,
             ResetPasswordUseCase resetPasswordUseCase,
-            RefreshTokenCookieFactory cookieFactory
+            RefreshTokenCookieFactory cookieFactory,
+            RecordAuditEventUseCase recordAuditEventUseCase
     ) {
         this.loginUseCase = loginUseCase;
         this.refreshSessionUseCase = refreshSessionUseCase;
@@ -47,12 +54,23 @@ class AuthController implements AuthApi {
         this.requestPasswordResetUseCase = requestPasswordResetUseCase;
         this.resetPasswordUseCase = resetPasswordUseCase;
         this.cookieFactory = cookieFactory;
+        this.recordAuditEventUseCase = recordAuditEventUseCase;
     }
 
     @Override
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
-        AuthenticationResult result = loginUseCase.execute(new LoginCommand(request.email(), request.password()));
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        AuthenticationResult result;
+        try {
+            result = loginUseCase.execute(new LoginCommand(request.email(), request.password()));
+        } catch (InvalidCredentialsException exception) {
+            // HU024: failed attempts reveal someone trying passwords.
+            recordAuditEventUseCase.execute(
+                    AuditEvent.of(AuditAction.LOGIN_FAILED, null, request.email(), ClientIp.of(http)));
+            throw exception;
+        }
+        recordAuditEventUseCase.execute(
+                AuditEvent.of(AuditAction.LOGIN_SUCCEEDED, null, request.email(), ClientIp.of(http)));
         return sessionResponse(result);
     }
 
