@@ -54,6 +54,17 @@ class ProfileAdminServicesTest {
     }
 
     @Test
+    void shouldDeleteNothingWhenItIsTheFirstPhoto() {
+        when(profileRepository.find()).thenReturn(Optional.of(profile(null)));
+        when(storage.store(PNG, ImageFormat.PNG)).thenReturn("/uploads/new.png");
+        when(profileRepository.setPhoto("/uploads/new.png")).thenReturn(Optional.of(profile("/uploads/new.png")));
+
+        new SetProfilePhotoService(profileRepository, storage, 1024).execute(VALID);
+
+        verify(storage, never()).delete(any());
+    }
+
+    @Test
     void shouldDeleteTheNewFileWhenTheProfileCannotBeUpdated() {
         when(profileRepository.find()).thenReturn(Optional.of(profile(null)));
         when(storage.store(PNG, ImageFormat.PNG)).thenReturn("/uploads/new.png");

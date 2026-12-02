@@ -1,5 +1,6 @@
 plugins {
 	id 'java'
+	id 'jacoco'
 	id 'org.springframework.boot' version '4.2.0'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -45,4 +46,48 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	finalizedBy 'jacocoTestReport'
+}
+
+// Coverage (HT011): measured on every test run; the XML report also feeds SonarQube Cloud (HT012).
+jacoco {
+	toolVersion = '0.8.13'
+}
+
+tasks.named('jacocoTestReport') {
+	dependsOn 'test'
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+// The business logic lives in the domain and the application services: at least 80% of their lines and
+// branches must be exercised. Adapters and configuration are covered by the integration tests instead.
+def businessClasses = { directories ->
+	files(directories.collect { fileTree(it) {
+		include 'com/portafolio_manager/backend/domain/**'
+		include 'com/portafolio_manager/backend/application/**'
+	} })
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+	dependsOn 'test'
+	classDirectories.setFrom(businessClasses(sourceSets.main.output.classesDirs))
+	violationRules {
+		rule {
+			limit {
+				counter = 'LINE'
+				minimum = 0.80
+			}
+			limit {
+				counter = 'BRANCH'
+				minimum = 0.80
+			}
+		}
+	}
+}
+
+tasks.named('check') {
+	dependsOn 'jacocoTestCoverageVerification'
 }

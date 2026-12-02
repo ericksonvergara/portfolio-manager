@@ -63,6 +63,7 @@ class RequestPasswordResetServiceTest {
         service.execute("nadie@example.com");
         service.execute("inactivo@example.com");
         service.execute(" ");
+        service.execute(null);
 
         verifyNoInteractions(tokenRepository, mailer);
     }

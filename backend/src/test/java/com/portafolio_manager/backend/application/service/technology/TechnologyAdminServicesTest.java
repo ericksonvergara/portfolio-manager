@@ -10,6 +10,7 @@ import com.portafolio_manager.backend.domain.technology.TechnologyNotFoundExcept
 import com.portafolio_manager.backend.domain.technology.TechnologyUpdate;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -90,5 +91,22 @@ class TechnologyAdminServicesTest {
         assertThatThrownBy(() -> new DeleteTechnologyService(repository).execute(5L))
                 .isInstanceOf(TechnologyNotFoundException.class)
                 .hasMessage("No technology with id 5");
+    }
+
+    @Test
+    void shouldReportATechnologyDeletedMeanwhile() {
+        when(repository.findForAdmin(9L)).thenReturn(Optional.of(KOTLIN));
+        when(repository.delete(9L)).thenReturn(false);
+
+        assertThatThrownBy(() -> new DeleteTechnologyService(repository).execute(9L))
+                .isInstanceOf(TechnologyNotFoundException.class)
+                .hasMessage("No technology with id 9");
+    }
+
+    @Test
+    void shouldListEveryTechnologyForTheAdministrator() {
+        when(repository.findAllForAdmin()).thenReturn(List.of(KOTLIN));
+
+        assertThat(new ListAdminTechnologiesService(repository).execute(null)).containsExactly(KOTLIN);
     }
 }
