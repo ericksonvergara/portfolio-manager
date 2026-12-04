@@ -298,7 +298,7 @@ branches*):
     `Frontend`, `Smoke Test - Docker & Postman` (stack completo con
     Docker Compose y la colección de Postman con Newman) y
     `SonarQube Cloud`. Se ejecuta
-    siempre y falla si alguno de los tres falla o se cancela: con un
+    siempre y falla si alguno de los cuatro falla o se cancela: con un
     `needs` simple quedaría *skipped*, y GitHub da por buena una
     comprobación requerida que se omite.
 
@@ -320,10 +320,14 @@ permanentes, y en cada Pull Request hacia `develop`, `qa` y `main`:
     los dos primeros jobs, analiza backend, frontend, Dockerfiles, nginx
     y workflows (`sonar-project.properties`) y espera el *quality gate*
     de SonarQube (*Sonar way*): si no pasa, el job falla. Comenta el
-    resultado en cada Pull Request. Sin el secreto `SONAR_TOKEN`
-    (Pull Requests de Dependabot o de forks) el análisis se omite y el
-    job pasa. El *Automatic Analysis* de SonarQube Cloud debe seguir
-    desactivado.
+    resultado en cada Pull Request. El plan Free solo analiza la rama
+    principal del proyecto (`develop`) y los Pull Requests, así que el
+    job solo corre en esos casos; en un push a otra rama no se ejecuta
+    y el Quality Gate lo da por no aplicable (ese código se analiza en
+    su Pull Request). Los Pull Requests de Dependabot o de forks no
+    reciben el secreto `SONAR_TOKEN`: para ellos el análisis se omite;
+    en cualquier otro caso, si falta el secreto, el job falla. El
+    *Automatic Analysis* de SonarQube Cloud debe seguir desactivado.
 
 Cada job publica sus resultados (pruebas, fallos y cobertura) en el
 resumen de la ejecución (*Actions → run → Summary*), anota los tests
@@ -368,4 +372,5 @@ artefactos (`backend-test-reports`, `frontend-test-reports`,
                          backend con jar; Quality Gate falla si un
                          job falla o se cancela (HT016, HT017).
   1.10      2026-12-04   Análisis con SonarQube Cloud en el CI, parte
-                         del Quality Gate (HT012).
+                         del Quality Gate (HT012); solo en Pull
+                         Requests y en `develop` (plan Free).

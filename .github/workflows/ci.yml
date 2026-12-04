@@ -1,7 +1,7 @@
 # ============================================================================
 # Portfolio Manager
 # File: .github/workflows/ci.yml
-# Version: 1.4.0
+# Version: 1.5.0
 # Description: Continuous Integration Workflow
 # Author: Erickson Vergara
 # Repository: https://github.com/ericksonvergara/portfolio-manager
@@ -225,9 +225,13 @@ jobs:
   # Static analysis with SonarQube Cloud (HT012), fed with the reports of the two jobs above.
   # Pull Requests from Dependabot and from forks get no repository secrets: only for them the analysis
   # is skipped. Anywhere else a missing SONAR_TOKEN fails the job, so it can never pass unnoticed.
+  # The Free plan only analyzes the main branch of the project (develop) and Pull Requests: a push to
+  # any other branch is rejected by SonarQube, so the job only runs for those two (its code is analyzed
+  # anyway, in its Pull Request).
   sonar:
     name: SonarQube Cloud
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/develop' }}
     needs:
       - backend
       - frontend
@@ -313,7 +317,12 @@ jobs:
           FRONTEND: ${{ needs.frontend.result }}
           SMOKE: ${{ needs.smoke.result }}
           SONAR: ${{ needs.sonar.result }}
+          # Same condition as the sonar job: where it does not apply, "skipped" is the expected result.
+          SONAR_APPLIES: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/develop' }}
         run: |
+          if [ "$SONAR_APPLIES" != true ] && [ "$SONAR" = skipped ]; then
+            SONAR="not applicable"
+          fi
           {
             echo "## Quality Gate"
             echo ""
@@ -324,7 +333,7 @@ jobs:
             echo "| Smoke Test - Docker & Postman | $SMOKE |"
             echo "| SonarQube Cloud | $SONAR |"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$BACKEND" != success ] || [ "$FRONTEND" != success ] || [ "$SMOKE" != success ] || [ "$SONAR" != success ]; then
+          if [ "$BACKEND" != success ] || [ "$FRONTEND" != success ] || [ "$SMOKE" != success ] || { [ "$SONAR" != success ] && [ "$SONAR" != "not applicable" ]; }; then
             echo "::error::Quality Gate failed: backend=$BACKEND, frontend=$FRONTEND, smoke=$SMOKE, sonar=$SONAR."
             exit 1
           fi
