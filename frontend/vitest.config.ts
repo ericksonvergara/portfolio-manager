@@ -17,7 +17,13 @@ export default defineConfig({
         'src/main.tsx',
         'src/**/*.d.ts',
       ],
-      reporter: ['text-summary', 'json-summary', 'lcov', 'html'],
+      // lcov paths start at the repository root (frontend/src/...), as SonarQube Cloud expects.
+      reporter: [
+        'text-summary',
+        'json-summary',
+        ['lcov', { projectRoot: '..' }],
+        'html',
+      ],
       reportsDirectory: 'coverage',
     },
   },

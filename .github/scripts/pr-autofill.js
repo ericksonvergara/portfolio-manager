@@ -1,7 +1,7 @@
 // ============================================================================
 // Portfolio Manager
 // File: .github/scripts/pr-autofill.js
-// Version: 1.3.0
+// Version: 1.4.0
 // Description: Fills the auto-generated parts of the Pull Requests (description,
 //              assignee, labels and milestone):
 //              work branch -> develop, develop -> qa (promotion) and
@@ -68,6 +68,8 @@ const TYPES = [
   },
 ]
 
+const DEPENDABOT = 'dependabot[bot]'
+
 module.exports = async ({ github, context, core }) => {
   const { owner, repo } = context.repo
   const api = { github, owner, repo, core }
@@ -91,6 +93,12 @@ module.exports = async ({ github, context, core }) => {
 }
 
 async function fill(api, pr, run) {
+  // Dependabot writes its own description, and its pull_request runs only get a read-only token.
+  if (pr.user?.login === DEPENDABOT) {
+    api.core.info(`#${pr.number}: opened by Dependabot, left unchanged.`)
+    return
+  }
+
   const flow = FLOWS[pr.base.ref]
   const isFlow =
     flow && (flow.kind === 'work' ? !LONG_LIVED.includes(pr.head.ref) : flow.head === pr.head.ref)
@@ -264,7 +272,7 @@ async function fetchPulls(api, numbers) {
 }
 
 function describePull(pr) {
-  const conventional = pr.title.match(/^(\w+)(?:\(([^)]+)\))?!?:\s*(.+)$/)
+  const conventional = pr.title.match(/^(\w+)(?:\(([^)]+)\))?!?:\s*(\S.*)$/)
   const story =
     (pr.headRefName.match(/^(?:feature|fix|hotfix)\/([A-Z]+\d+)-/) || [])[1] ||
     (conventional && /^[A-Z]+\d+$/.test(conventional[2] || '') ? conventional[2] : null)
@@ -367,7 +375,7 @@ function sprintsOf(roadmap, pulls) {
   return roadmap
     .split(/^(?=#{1,2} Sprint \d+)/m)
     .map((section) => {
-      const heading = section.match(/^#{1,2} Sprint (\d+)\s*-\s*(.+)$/m)
+      const heading = section.match(/^#{1,2} Sprint (\d+)[ \t]*-[ \t]*(\S.*)$/m)
       if (!heading) return null
       const goal = (section.match(/\*\*Objetivo:\*\*\s*(.+)/) || [])[1]
       const stories = [...section.matchAll(/^\* ((?:HU|HT)\d+)/gm)].map((m) => m[1])
@@ -669,7 +677,7 @@ function renderTypes(inner, prefixes, files) {
 }
 
 function renderBreaking(inner, reasons) {
-  const manual = /^\s*- \[[xX]\]/m.test(inner.split('\n')[0] || '')
+  const manual = /^[ \t]*- \[[xX]\]/m.test(inner.split('\n')[0] || '')
   const box = `- [${reasons.length || manual ? 'x' : ' '}] This Pull Request introduces breaking changes.`
   if (!reasons.length) {
     return `${box}\n\nNone detected (breaking markers, removed variables, dropped or renamed columns).`
@@ -772,7 +780,7 @@ function replaceBlock(body, name, renderInner) {
 
 function checkedKeys(inner, keyOf) {
   return new Set(
-    [...inner.matchAll(/^\s*- \[[xX]\]\s+(.+)$/gm)].map((m) => keyOf(m[1].trim())).filter(Boolean),
+    [...inner.matchAll(/^[ \t]*- \[[xX]\][ \t]+(\S.*)$/gm)].map((m) => keyOf(m[1].trim())).filter(Boolean),
   )
 }
 

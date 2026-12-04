@@ -3,8 +3,7 @@ import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { AUTH_BUTTON, AUTH_INPUT, AUTH_LINK, AuthCard } from './AuthCard'
 import { requestPasswordReset } from './passwordResetApi'
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { EMAIL_PATTERN } from '../../services/validation'
 
 /** Asks for a password recovery link by email (HU010). */
 export function ForgotPasswordPage() {

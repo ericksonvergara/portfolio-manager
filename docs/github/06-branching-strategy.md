@@ -4,8 +4,8 @@
   ----------- ---------------------------
   Proyecto    Portfolio Manager
   Documento   06-branching-strategy.md
-  Versión     1.9
-  Fecha       2026-12-02
+  Versión     1.10
+  Fecha       2026-12-04
   Estado      Aprobado
 
 ------------------------------------------------------------------------
@@ -295,9 +295,10 @@ branches*):
     *Merge*).
 -   Require status checks to pass: `Validate branch name` y
     `Quality Gate`. `Quality Gate` solo pasa si pasan `Backend`,
-    `Frontend` y `Smoke Test - Docker & Postman` (stack completo con
-    Docker Compose y la colección de Postman con Newman). Se ejecuta
-    siempre y falla si alguno de los tres falla o se cancela: con un
+    `Frontend`, `Smoke Test - Docker & Postman` (stack completo con
+    Docker Compose y la colección de Postman con Newman) y
+    `SonarQube Cloud`. Se ejecuta
+    siempre y falla si alguno de los cuatro falla o se cancela: con un
     `needs` simple quedaría *skipped*, y GitHub da por buena una
     comprobación requerida que se omite.
 
@@ -315,6 +316,18 @@ permanentes, y en cada Pull Request hacia `develop`, `qa` y `main`:
 -   **Smoke Test - Docker & Postman**: levanta el stack con Docker
     Compose, comprueba las páginas y corre la colección de Postman con
     Newman.
+-   **SonarQube Cloud**: con los informes de pruebas y cobertura de
+    los dos primeros jobs, analiza backend, frontend, Dockerfiles, nginx
+    y workflows (`sonar-project.properties`) y espera el *quality gate*
+    de SonarQube (*Sonar way*): si no pasa, el job falla. Comenta el
+    resultado en cada Pull Request. El plan Free solo analiza la rama
+    principal del proyecto (`develop`) y los Pull Requests, así que el
+    job solo corre en esos casos; en un push a otra rama no se ejecuta
+    y el Quality Gate lo da por no aplicable (ese código se analiza en
+    su Pull Request). Los Pull Requests de Dependabot o de forks no
+    reciben el secreto `SONAR_TOKEN`: para ellos el análisis se omite;
+    en cualquier otro caso, si falta el secreto, el job falla. El
+    *Automatic Analysis* de SonarQube Cloud debe seguir desactivado.
 
 Cada job publica sus resultados (pruebas, fallos y cobertura) en el
 resumen de la ejecución (*Actions → run → Summary*), anota los tests
@@ -358,3 +371,6 @@ artefactos (`backend-test-reports`, `frontend-test-reports`,
                          job; lint y formato del frontend; build del
                          backend con jar; Quality Gate falla si un
                          job falla o se cancela (HT016, HT017).
+  1.10      2026-12-04   Análisis con SonarQube Cloud en el CI, parte
+                         del Quality Gate (HT012); solo en Pull
+                         Requests y en `develop` (plan Free).
