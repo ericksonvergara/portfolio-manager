@@ -223,8 +223,8 @@ jobs:
         run: docker compose down -v
 
   # Static analysis with SonarQube Cloud (HT012), fed with the reports of the two jobs above.
-  # Pull Requests from Dependabot (and from forks) get no repository secrets: without a token the
-  # analysis is skipped instead of failing.
+  # Pull Requests from Dependabot and from forks get no repository secrets: only for them the analysis
+  # is skipped. Anywhere else a missing SONAR_TOKEN fails the job, so it can never pass unnoticed.
   sonar:
     name: SonarQube Cloud
     runs-on: ubuntu-latest
@@ -271,6 +271,18 @@ jobs:
           name: frontend-test-reports
           path: frontend
 
+      - name: Check the Token
+        if: ${{ env.SONAR_TOKEN == '' }}
+        env:
+          WITHOUT_SECRETS: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]') }}
+        run: |
+          if [ "$WITHOUT_SECRETS" = true ]; then
+            echo "::notice::Pull Request from Dependabot or a fork: no SONAR_TOKEN, the analysis was skipped."
+          else
+            echo "::error::SONAR_TOKEN is missing: add it in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
       - name: Analyze
         if: ${{ env.SONAR_TOKEN != '' }}
         # SonarSource/sonarqube-scan-action v8.5.0, pinned to its commit.
@@ -280,10 +292,6 @@ jobs:
           args: >
             -Dsonar.qualitygate.wait=true
             -Dsonar.java.libraries=/home/runner/.gradle/caches/modules-2/files-2.1/**/*.jar
-
-      - name: Skip Without Token
-        if: ${{ env.SONAR_TOKEN == '' }}
-        run: echo "::notice::SONAR_TOKEN is not available for this run (Dependabot or fork); the analysis was skipped."
 
   # The single check the branch rules require. It always runs and fails unless every job succeeded:
   # with a plain `needs`, a failed job would leave it "skipped", and GitHub counts a skipped required
