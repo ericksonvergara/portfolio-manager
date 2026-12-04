@@ -1,7 +1,7 @@
 // ============================================================================
 // Portfolio Manager
 // File: .github/scripts/pr-autofill.js
-// Version: 1.3.1
+// Version: 1.4.0
 // Description: Fills the auto-generated parts of the Pull Requests (description,
 //              assignee, labels and milestone):
 //              work branch -> develop, develop -> qa (promotion) and
@@ -68,6 +68,8 @@ const TYPES = [
   },
 ]
 
+const DEPENDABOT = 'dependabot[bot]'
+
 module.exports = async ({ github, context, core }) => {
   const { owner, repo } = context.repo
   const api = { github, owner, repo, core }
@@ -91,6 +93,12 @@ module.exports = async ({ github, context, core }) => {
 }
 
 async function fill(api, pr, run) {
+  // Dependabot writes its own description, and its pull_request runs only get a read-only token.
+  if (pr.user?.login === DEPENDABOT) {
+    api.core.info(`#${pr.number}: opened by Dependabot, left unchanged.`)
+    return
+  }
+
   const flow = FLOWS[pr.base.ref]
   const isFlow =
     flow && (flow.kind === 'work' ? !LONG_LIVED.includes(pr.head.ref) : flow.head === pr.head.ref)
