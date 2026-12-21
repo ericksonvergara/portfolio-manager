@@ -4,7 +4,7 @@
   ----------- ---------------------------
   Proyecto    Portfolio Manager
   Documento   06-branching-strategy.md
-  Versión     1.10
+  Versión     1.11
   Fecha       2026-12-04
   Estado      Aprobado
 
@@ -163,7 +163,9 @@ Ejemplos:
     historia incluida y la evidencia de QA. Las Issues ya están
     cerradas desde su merge en `develop`.
 -   Tras el merge: crear el tag `vX.Y.Z` y mover las tarjetas incluidas
-    de **🧪 Testing** a **✅ Done**.
+    de **🧪 Testing** a **✅ Done**. El tag crea el GitHub Release
+    (`release.yml`) y despliega la versión en producción (`deploy.yml`,
+    ver `docs/deploy/01-homelab.md`).
 -   Abrir con la plantilla (cambiar `vX.Y.Z` en el título):
     <https://github.com/ericksonvergara/portfolio-manager/compare/main...qa?quick_pull=1&template=release.md&title=release:+vX.Y.Z>
 
@@ -374,3 +376,5 @@ artefactos (`backend-test-reports`, `frontend-test-reports`,
   1.10      2026-12-04   Análisis con SonarQube Cloud en el CI, parte
                          del Quality Gate (HT012); solo en Pull
                          Requests y en `develop` (plan Free).
+  1.11      2026-12-04   El tag de release también despliega en
+                         producción (HT018).
