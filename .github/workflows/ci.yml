@@ -290,7 +290,7 @@ jobs:
       - name: Analyze
         if: ${{ env.SONAR_TOKEN != '' }}
         # SonarSource/sonarqube-scan-action v8.5.0, pinned to its commit.
-        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
         with:
           # Waits for the SonarQube quality gate, so a failing one fails this job (and the Quality Gate).
           args: >
