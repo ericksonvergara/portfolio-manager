@@ -49,6 +49,7 @@ class ProfilePersistenceAdapter implements ProfileRepositoryPort {
         return new Profile(
                 entity.getFullName(),
                 entity.getHeadline(),
+                entity.getSummary(),
                 entity.getAbout(),
                 entity.getPhotoUrl(),
                 entity.getEmail(),

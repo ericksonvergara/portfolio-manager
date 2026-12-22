@@ -66,6 +66,7 @@ const PROJECTS: ProjectCard[] = [
 const PROFILE: Profile = {
   fullName: 'Erickson Vergara',
   headline: 'Desarrollador Full Stack',
+  summary: 'Creo aplicaciones web rápidas y seguras.',
   about: 'Construyo aplicaciones web de extremo a extremo.',
   photoUrl: '/demo/profile.svg',
   email: 'contacto@example.com',
@@ -190,7 +191,7 @@ describe('HomePage (HU001)', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Erickson Vergara',
+        name: 'Hola, soy Erickson Vergara',
       }),
     ).toBeInTheDocument()
     expect(screen.getByText('Desarrollador Full Stack')).toBeInTheDocument()
@@ -282,7 +283,7 @@ describe('HomePage (HU001)', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Erickson Vergara',
+        name: 'Hola, soy Erickson Vergara',
       }),
     ).toBeInTheDocument()
   })

@@ -20,6 +20,7 @@ class GetPublicProfileServiceTest {
     private static final Profile PROFILE = new Profile(
             "Erickson Vergara",
             "Desarrollador Full Stack",
+            "Resumen",
             "Presentación",
             "/images/profile.jpg",
             "contacto@example.com",

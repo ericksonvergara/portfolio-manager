@@ -2,10 +2,11 @@
 -- SPRING_FLYWAY_LOCATIONS includes classpath:db/seed, which production never sets.
 -- Repeatable migration: Flyway re-runs it whenever it changes, so every statement is idempotent.
 
-INSERT INTO profiles (full_name, headline, about, photo_url, email, location)
+INSERT INTO profiles (full_name, headline, summary, about, photo_url, email, location)
 VALUES (
     'Erickson Vergara',
     'Desarrollador Full Stack',
+    'Creo aplicaciones web rápidas, seguras y fáciles de mantener, del backend a la interfaz.',
     'Construyo aplicaciones web de extremo a extremo con Java, Spring Boot y React. '
         || 'Me interesan la arquitectura limpia, las pruebas automatizadas y los despliegues reproducibles con Docker.',
     '/demo/profile.svg',
@@ -15,6 +16,7 @@ VALUES (
 ON CONFLICT (singleton) DO UPDATE SET
     full_name  = EXCLUDED.full_name,
     headline   = EXCLUDED.headline,
+    summary    = EXCLUDED.summary,
     about      = EXCLUDED.about,
     photo_url  = EXCLUDED.photo_url,
     email      = EXCLUDED.email,

@@ -19,10 +19,11 @@ class ProfileDraftTest {
     @Test
     void shouldTrimTheTextAndTreatABlankLocationAsNotSet() {
         ProfileDraft draft = new ProfileDraft(
-                "  Erickson Vergara ", " Desarrollador ", " Presentación ", " contacto@example.com ", "  ", LINKS);
+                "  Erickson Vergara ", " Desarrollador ", "  ", " Presentación ", " contacto@example.com ", "  ", LINKS);
 
         assertThat(draft.fullName()).isEqualTo("Erickson Vergara");
         assertThat(draft.headline()).isEqualTo("Desarrollador");
+        assertThat(draft.summary()).isNull();
         assertThat(draft.about()).isEqualTo("Presentación");
         assertThat(draft.email()).isEqualTo("contacto@example.com");
         assertThat(draft.location()).isNull();
@@ -34,9 +35,9 @@ class ProfileDraftTest {
         assertThatThrownBy(() -> draft(" ", "contacto@example.com"))
                 .isInstanceOf(InvalidProfileException.class)
                 .hasMessage("fullName must not be blank");
-        assertThatThrownBy(() -> new ProfileDraft("Erickson", "", "Presentación", "a@example.com", null, List.of()))
+        assertThatThrownBy(() -> new ProfileDraft("Erickson", "", null, "Presentación", "a@example.com", null, List.of()))
                 .hasMessage("headline must not be blank");
-        assertThatThrownBy(() -> new ProfileDraft("Erickson", "Titular", null, "a@example.com", null, List.of()))
+        assertThatThrownBy(() -> new ProfileDraft("Erickson", "Titular", null, null, "a@example.com", null, List.of()))
                 .hasMessage("about must not be blank");
         assertThatThrownBy(() -> draft("Erickson", null)).hasMessage("email must not be blank");
     }
@@ -61,11 +62,14 @@ class ProfileDraftTest {
         assertThatThrownBy(() -> draft("x".repeat(101), "contacto@example.com"))
                 .hasMessage("fullName must be at most 100 characters");
         assertThatThrownBy(() -> new ProfileDraft(
-                "Erickson", "Titular", "x".repeat(2001), "contacto@example.com", null, List.of()))
+                "Erickson", "Titular", null, "x".repeat(2001), "contacto@example.com", null, List.of()))
                 .hasMessage("about must be at most 2000 characters");
         assertThatThrownBy(() -> new ProfileDraft(
-                "Erickson", "Titular", "Presentación", "contacto@example.com", "x".repeat(101), List.of()))
+                "Erickson", "Titular", null, "Presentación", "contacto@example.com", "x".repeat(101), List.of()))
                 .hasMessage("location must be at most 100 characters");
+        assertThatThrownBy(() -> new ProfileDraft(
+                "Erickson", "Titular", "x".repeat(201), "Presentación", "contacto@example.com", null, List.of()))
+                .hasMessage("summary must be at most 200 characters");
     }
 
     @Test
@@ -84,10 +88,10 @@ class ProfileDraftTest {
     }
 
     private static ProfileDraft draft(String fullName, String email) {
-        return new ProfileDraft(fullName, "Titular", "Presentación", email, null, List.of());
+        return new ProfileDraft(fullName, "Titular", null, "Presentación", email, null, List.of());
     }
 
     private static ProfileDraft links(List<SocialLink> links) {
-        return new ProfileDraft("Erickson", "Titular", "Presentación", "contacto@example.com", null, links);
+        return new ProfileDraft("Erickson", "Titular", null, "Presentación", "contacto@example.com", null, links);
     }
 }

@@ -393,6 +393,7 @@
                   "    const profile = pm.response.json();",
                   "    pm.expect(profile.fullName).to.be.a('string').and.not.empty;",
                   "    pm.expect(profile.headline).to.be.a('string');",
+                  "    pm.expect(profile.summary === null || typeof profile.summary === 'string', 'summary es texto o null').to.be.true;",
                   "    pm.expect(profile.about).to.be.a('string');",
                   "    pm.expect(profile.email).to.include('@');",
                   "    pm.expect(profile.socialLinks).to.be.an('array');",
@@ -2406,7 +2407,7 @@
           }
         },
         {
-          "name": "06 · Guardar nombre, correo y redes → 200",
+          "name": "06 · Guardar nombre, resumen, correo y redes → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -2430,6 +2431,7 @@
                   "pm.test('Aplica los cambios', () => {",
                   "  pm.expect(profile.fullName).to.eql(pm.collectionVariables.get('profileTestName'));",
                   "  pm.expect(profile.email).to.eql(pm.collectionVariables.get('profileTestEmail'));",
+                  "  pm.expect(profile.summary).to.eql('Resumen de prueba de Postman.');",
                   "  pm.expect(profile.location).to.be.null;",
                   "  pm.expect(profile.socialLinks.map((l) => l.platform)).to.eql(['WEBSITE', 'GITHUB']);",
                   "});"
@@ -2443,14 +2445,14 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"{{profileTestName}}\",\n  \"headline\": \"Perfil de prueba de Postman\",\n  \"about\": \"Texto de prueba de la colección de Postman.\",\n  \"email\": \"{{profileTestEmail}}\",\n  \"location\": \"\",\n  \"socialLinks\": [\n    { \"platform\": \"WEBSITE\", \"url\": \"https://example.com/postman\" },\n    { \"platform\": \"GITHUB\", \"url\": \"https://github.com/postman\" }\n  ]\n}",
+              "raw": "{\n  \"fullName\": \"{{profileTestName}}\",\n  \"headline\": \"Perfil de prueba de Postman\",\n  \"summary\": \"  Resumen de prueba de Postman.  \",\n  \"about\": \"Texto de prueba de la colección de Postman.\",\n  \"email\": \"{{profileTestEmail}}\",\n  \"location\": \"\",\n  \"socialLinks\": [\n    { \"platform\": \"WEBSITE\", \"url\": \"https://example.com/postman\" },\n    { \"platform\": \"GITHUB\", \"url\": \"https://github.com/postman\" }\n  ]\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/api/admin/profile"
           }
         },
         {
-          "name": "07 · La landing muestra el perfil editado",
+          "name": "07 · La landing muestra el perfil editado (con el resumen, HU033)",
           "event": [
             {
               "listen": "prerequest",
@@ -2474,6 +2476,7 @@
                   "  const profile = pm.response.json();",
                   "  pm.expect(profile.fullName).to.eql(pm.collectionVariables.get('profileTestName'));",
                   "  pm.expect(profile.email).to.eql(pm.collectionVariables.get('profileTestEmail'));",
+                  "  pm.expect(profile.summary).to.eql('Resumen de prueba de Postman.');",
                   "});"
                 ]
               }

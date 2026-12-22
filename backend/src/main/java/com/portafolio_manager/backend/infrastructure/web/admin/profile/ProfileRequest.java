@@ -20,6 +20,10 @@ record ProfileRequest(
         @Schema(description = "Titular profesional", example = "Desarrollador Full Stack")
         @NotBlank @Size(max = 150) String headline,
 
+        @Schema(description = "Resumen corto para la presentación", nullable = true,
+                example = "Construyo aplicaciones web de extremo a extremo con Java, Spring Boot y React.")
+        @Size(max = 200) String summary,
+
         @Schema(description = "Presentación personal")
         @NotBlank @Size(max = 2000) String about,
 
@@ -37,6 +41,7 @@ record ProfileRequest(
         return new ProfileDraft(
                 fullName,
                 headline,
+                summary,
                 about,
                 email,
                 location,

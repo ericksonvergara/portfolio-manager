@@ -6,6 +6,7 @@ import type { Profile, SocialLink } from '../../landing/landingApi'
 export interface ProfileInput {
   fullName: string
   headline: string
+  summary: string | null
   about: string
   email: string
   location: string | null
