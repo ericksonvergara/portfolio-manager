@@ -15,21 +15,8 @@ import type {
   TechnologyCategory,
 } from './landingApi'
 import { SocialIcon } from './SocialIcon'
+import { initials, SECTION_IDS } from './sections'
 import { MAX_SEARCH_LENGTH, useProjectSearch } from './useProjectSearch'
-
-const SECTION_IDS = {
-  about: 'sobre-mi',
-  technologies: 'tecnologias',
-  portfolio: 'portafolio',
-  contact: 'contacto',
-} as const
-
-const NAV_ITEMS = [
-  { id: SECTION_IDS.about, label: 'Sobre mí' },
-  { id: SECTION_IDS.technologies, label: 'Tecnologías' },
-  { id: SECTION_IDS.portfolio, label: 'Portafolio' },
-  { id: SECTION_IDS.contact, label: 'Contacto' },
-]
 
 function Section({
   id,
@@ -68,41 +55,6 @@ function Section({
   )
 }
 
-export function LandingHeader({ brand }: { brand: string }) {
-  return (
-    <header className="sticky top-0 z-10 border-b border-line/70 bg-night-950/80 backdrop-blur-md">
-      <a
-        href="#contenido"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded-md focus:bg-accent-400 focus:px-3 focus:py-2 focus:font-semibold focus:text-accent-950"
-      >
-        Saltar al contenido
-      </a>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-        <a
-          href="#inicio"
-          className="focus-ring rounded font-semibold text-ink-50"
-        >
-          {brand}
-        </a>
-        <nav aria-label="Secciones">
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-200">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  className="focus-ring rounded transition hover:text-accent-300"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-    </header>
-  )
-}
-
 function SocialLinks({ links }: { links: SocialLink[] }) {
   if (links.length === 0) {
     return null
@@ -127,19 +79,13 @@ function SocialLinks({ links }: { links: SocialLink[] }) {
   )
 }
 
-function initials(fullName: string): string {
-  return fullName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join('')
-}
-
 export function HeroSection({ profile }: { profile: Profile | null }) {
   if (!profile) {
     return (
-      <section id="inicio" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+      <section
+        id={SECTION_IDS.home}
+        className="mx-auto max-w-6xl px-4 py-24 sm:px-6"
+      >
         <h1 className="text-4xl font-bold tracking-tight text-ink-50 sm:text-5xl">
           Portafolio en construcción
         </h1>
@@ -152,7 +98,7 @@ export function HeroSection({ profile }: { profile: Profile | null }) {
 
   return (
     <section
-      id="inicio"
+      id={SECTION_IDS.home}
       className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-28 md:grid-cols-[auto_1fr]"
     >
       {profile.photoUrl ? (
@@ -482,26 +428,5 @@ export function ContactSection({ profile }: { profile: Profile }) {
         </div>
       </div>
     </Section>
-  )
-}
-
-export function LandingFooter({ owner }: { owner: string }) {
-  return (
-    <footer className="border-t border-line/70 py-8 text-center text-sm text-ink-300">
-      <p>
-        © {new Date().getFullYear()} {owner}
-      </p>
-      {/* Required by the CC BY 4.0 license of the country database used for the visit statistics. */}
-      <p className="mt-1 text-xs text-ink-400">
-        <a
-          href="https://db-ip.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="focus-ring rounded hover:text-accent-300"
-        >
-          IP Geolocation by DB-IP
-        </a>
-      </p>
-    </footer>
   )
 }

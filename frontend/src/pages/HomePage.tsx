@@ -2,11 +2,13 @@ import {
   AboutSection,
   ContactSection,
   HeroSection,
-  LandingFooter,
-  LandingHeader,
   PortfolioSection,
   TechnologiesSection,
 } from '../features/landing/LandingSections'
+import {
+  LandingFooter,
+  LandingHeader,
+} from '../features/landing/LandingNavigation'
 import { useLandingContent } from '../features/landing/useLandingContent'
 import { useRegisterVisit } from '../features/landing/useRegisterVisit'
 
