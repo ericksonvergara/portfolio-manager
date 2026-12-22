@@ -123,17 +123,32 @@ sprints:
       - HT017
       - HT018
 
+  - id: SPRINT-09
+    name: Sprint 9
+    goal: Rediseño visual del portafolio
+    milestone: Sprint 9
+    duration: 2 weeks
+    plannedIssues:
+      - HU031
+      - HU032
+      - HU033
+      - HU034
+      - HU035
+      - HU036
+      - HU037
+      - HU038
+
 summary:
 
-  totalSprints: 8
+  totalSprints: 9
 
-  totalEpics: 9
+  totalEpics: 10
 
-  totalUserStories: 30
+  totalUserStories: 38
 
   totalTechnicalStories: 18
 
-  totalIssues: 48
+  totalIssues: 56
 
   estimatedProjectDuration: 6 months
 
