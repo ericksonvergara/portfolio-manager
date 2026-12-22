@@ -1,45 +1,161 @@
 # ============================================================================
 # Portfolio Manager
 # File: .github/workflows/deploy.yml
-# Version: 1.0.0
-# Description: Deployment workflow template
+# Version: 2.0.0
+# Description: Builds the images of a release and deploys them on the
+#              homelab with Docker Compose (HT018)
 # Author: Erickson Vergara
 # Repository: https://github.com/ericksonvergara/portfolio-manager
 # License: MIT
 # ============================================================================
+#
+# A release tag (vX.Y.Z, the same one that creates the GitHub Release) builds
+# the backend and frontend images, publishes them in GHCR and deploys them.
+# "Run workflow" deploys a tag again, or an older one as a manual rollback: its
+# images are reused when they are already in GHCR.
+#
+# The deploy job runs on the self-hosted runner of the homelab, which reaches
+# Docker there: no port of the server is opened, and the secrets of production
+# stay in its .env (see docs/deploy/01-homelab.md). Only tags and manual runs
+# reach that runner, and the "production" environment only accepts v* tags.
 
-name: Deploy (Template)
+name: Deploy
 
 on:
+  push:
+    tags:
+      - "v*.*.*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to deploy (e.g. v0.9.0). An older tag rolls back to it."
+        required: true
+        type: string
 
 permissions:
   contents: read
 
+# One deploy at a time, and never cancelled halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+  IMAGE_PREFIX: ghcr.io/${{ github.repository }}
+
 jobs:
-  deployment-placeholder:
-    name: Deployment Placeholder
+  images:
+    name: Build Images
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Deployment Strategy
+      - name: Check the Version
         run: |
-          echo "Deployment has not been configured yet."
-          echo ""
-          echo "This workflow is intentionally a placeholder."
-          echo "It will be replaced when the target platform is selected."
-          echo ""
-          echo "Supported targets include:"
-          echo "- Azure App Service"
-          echo "- AWS"
-          echo "- Google Cloud"
-          echo "- Railway"
-          echo "- Render"
-          echo "- Docker + VPS"
-          echo "- Kubernetes"
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$VERSION' is not a release tag (vX.Y.Z)."
+            exit 1
+          fi
 
-      - name: Finish
-        run: echo "Deployment template completed successfully."
+      - name: Checkout Release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VERSION }}
+
+      - name: Log in to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and Push
+        run: |
+          revision="$(git rev-parse HEAD)"
+          for app in backend frontend; do
+            image="$IMAGE_PREFIX-$app:$VERSION"
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && docker manifest inspect "$image" > /dev/null 2>&1; then
+              echo "$image is already in GHCR: reused."
+              continue
+            fi
+            docker build \
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.version=$VERSION" \
+              --label "org.opencontainers.image.revision=$revision" \
+              --tag "$image" \
+              "./$app"
+            docker push "$image"
+          done
+
+      - name: Log out of GHCR
+        if: always()
+        run: docker logout ghcr.io
+
+  deploy:
+    name: Deploy to Production
+    needs: images
+    runs-on: [self-hosted, linux, x64, portfolio-production]
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Check the Version
+        run: |
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$VERSION' is not a release tag (vX.Y.Z)."
+            exit 1
+          fi
+
+      - name: Checkout Release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VERSION }}
+
+      - name: Log in to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      # Backup, pull, start, health check and automatic rollback.
+      - name: Deploy
+        run: ./deploy/deploy.sh "$VERSION" "$GITHUB_WORKSPACE"
+
+      # End to end, through Cloudflare and the tunnel. PUBLIC_URL is a variable of the environment.
+      - name: Check the Public Site
+        if: ${{ vars.PUBLIC_URL != '' }}
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 10 "$PUBLIC_URL/api/health" | grep -q '"UP"'; then
+              echo "$PUBLIC_URL answers UP."
+              exit 0
+            fi
+            echo "Attempt $attempt: $PUBLIC_URL does not answer yet."
+            sleep 10
+          done
+          echo "::error::The release is healthy on the server, but $PUBLIC_URL does not answer: check the Cloudflare Tunnel."
+          exit 1
+
+      - name: Log out of GHCR
+        if: always()
+        run: docker logout ghcr.io
+
+      - name: Summary
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: |
+          {
+            echo "## Deploy"
+            echo ""
+            echo "| Version | Result | Site |"
+            echo "|---|---|---|"
+            echo "| $VERSION | $RESULT | ${PUBLIC_URL:-—} |"
+            echo ""
+            echo "If the deploy failed after starting, the log of the Deploy step tells whether the previous release was started again."
+          } >> "$GITHUB_STEP_SUMMARY"

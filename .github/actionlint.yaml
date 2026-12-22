@@ -1,0 +1,5 @@
+# Configuration of actionlint (https://github.com/rhysd/actionlint).
+self-hosted-runner:
+  # Custom label of the self-hosted runner of the homelab (HT018, .github/workflows/deploy.yml).
+  labels:
+    - portfolio-production

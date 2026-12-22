@@ -43,6 +43,24 @@ springdoc:
     tags-sorter: alpha
   writer-with-order-by-keys: true
 
+management:
+  # Only the health check, at /api/health so nginx proxies it like the rest of the API. The deploy
+  # (HT018) waits for it after every release: UP means the application started and reaches the database.
+  endpoints:
+    web:
+      base-path: /api
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    # Without an SMTP server the health would be DOWN; email failures are logged where they happen.
+    mail:
+      enabled: false
+
 logging:
   level:
     root: INFO

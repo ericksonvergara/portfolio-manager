@@ -38,4 +38,12 @@ class GetAdminProjectServiceTest {
                 .isInstanceOf(ProjectNotFoundException.class)
                 .hasMessage("No project with id 8");
     }
+
+    @Test
+    void shouldListEveryProjectForTheAdministrator() {
+        AdminProject project = ProjectImageServicesTest.project(null, false, List.of());
+        when(projectRepository.findAllForAdmin()).thenReturn(List.of(project));
+
+        assertThat(new ListAdminProjectsService(projectRepository).execute(null)).containsExactly(project);
+    }
 }

@@ -33,13 +33,18 @@ export function ConfirmDialog({
     return () => previous?.focus()
   }, [])
 
+  // Escape closes the dialog wherever the focus is. Listening on the document keeps the backdrop a
+  // plain, non-interactive element for assistive technologies.
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !busy) onCancel()
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [busy, onCancel])
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && !busy) onCancel()
-      }}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
       <div
         role="alertdialog"
         aria-modal="true"

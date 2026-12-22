@@ -354,6 +354,30 @@
       "description": "Contenido de la Landing Page (HU001-HU003). Accesible sin autenticación. Ejecutar en orden: el detalle usa el proyecto que devuelve el listado.",
       "item": [
         {
+          "name": "Estado del servicio → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Health check that the deploy waits for after every release (HT018).",
+                  "pm.test('Responde 200 OK sin autenticación', () => pm.response.to.have.status(200));",
+                  "pm.test('El servicio está UP', () => pm.expect(pm.response.json().status).to.eql('UP'));",
+                  "pm.test('No publica detalles de la base de datos ni del servidor', () => {",
+                  "  pm.expect(pm.response.json()).to.not.have.property('components');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
           "name": "Perfil público → 200",
           "event": [
             {

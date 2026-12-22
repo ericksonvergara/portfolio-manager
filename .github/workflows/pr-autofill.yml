@@ -1,7 +1,7 @@
 # ============================================================================
 # Portfolio Manager
 # File: .github/workflows/pr-autofill.yml
-# Version: 1.1.0
+# Version: 1.2.0
 # Description: Fills the Pull Request descriptions: work branch -> develop,
 #              develop -> qa (promotion) and qa -> main (release)
 # Author: Erickson Vergara
@@ -39,8 +39,9 @@ jobs:
   autofill:
     name: Autofill PR description
     runs-on: ubuntu-latest
-    # Dependabot PRs get a read-only token and keep their own description.
-    if: github.actor != 'dependabot[bot]'
+    # Dependabot PRs keep their own description: the script skips them by the author of the PR, as
+    # GitHub reports it. No actor of the event decides it (the actor changes when someone re-runs
+    # the workflow).
 
     steps:
       - name: Checkout Scripts
