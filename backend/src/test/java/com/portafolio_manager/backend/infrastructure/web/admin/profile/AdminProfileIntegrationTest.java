@@ -73,6 +73,7 @@ class AdminProfileIntegrationTest extends AbstractPostgresIntegrationTest {
         mockMvc.perform(get("/api/public/profile"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Erickson Vergara Rojas"))
+                .andExpect(jsonPath("$.summary").value("Creo aplicaciones web de extremo a extremo."))
                 .andExpect(jsonPath("$.location").doesNotExist())
                 .andExpect(jsonPath("$.socialLinks[*].platform").value(contains("WEBSITE", "GITHUB")))
                 .andExpect(jsonPath("$.socialLinks[1].url").value("https://github.com/erickson"));
@@ -124,6 +125,7 @@ class AdminProfileIntegrationTest extends AbstractPostgresIntegrationTest {
                         {
                           "fullName": "%s",
                           "headline": "Desarrollador Full Stack",
+                          "summary": "Creo aplicaciones web de extremo a extremo.",
                           "about": "Presentación.",
                           "email": "%s",
                           "location": "",

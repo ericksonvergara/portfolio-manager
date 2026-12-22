@@ -10,12 +10,13 @@ import java.util.Set;
 
 /**
  * The data the administrator enters for the public profile (HU023). The email is the public contact
- * address, not the login one. The location is optional and the photo is managed apart, so a draft never
+ * address, not the login one. The summary (HU033) and the location are optional and the photo is managed apart, so a draft never
  * carries it. The social links keep the order in which they are given, one per platform.
  */
 public record ProfileDraft(
         String fullName,
         String headline,
+        String summary,
         String about,
         String email,
         String location,
@@ -25,6 +26,7 @@ public record ProfileDraft(
     public ProfileDraft {
         fullName = required(fullName, "fullName", 100);
         headline = required(headline, "headline", 150);
+        summary = optional(summary, "summary", 200);
         about = required(about, "about", 2000);
         email = required(email, "email", 150);
         if (!EmailAddress.isValid(email)) {

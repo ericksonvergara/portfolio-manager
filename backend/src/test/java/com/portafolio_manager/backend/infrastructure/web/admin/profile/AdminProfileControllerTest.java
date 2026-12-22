@@ -48,6 +48,7 @@ class AdminProfileControllerTest {
             {
               "fullName": "Erickson Vergara",
               "headline": "Desarrollador Full Stack",
+              "summary": " Resumen. ",
               "about": "Presentación.",
               "email": "contacto@example.com",
               "location": "Colombia",
@@ -59,7 +60,7 @@ class AdminProfileControllerTest {
             """;
 
     private static final Profile PROFILE = new Profile(
-            "Erickson Vergara", "Desarrollador Full Stack", "Presentación.", "/uploads/foto.png",
+            "Erickson Vergara", "Desarrollador Full Stack", "Resumen.", "Presentación.", "/uploads/foto.png",
             "contacto@example.com", "Colombia",
             List.of(new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara"))
     );
@@ -113,6 +114,7 @@ class AdminProfileControllerTest {
     void shouldSaveTheProfileWithItsLinksInOrder() throws Exception {
         when(updateProfileUseCase.execute(argThat((ProfileDraft draft) ->
                 draft.fullName().equals("Erickson Vergara")
+                        && draft.summary().equals("Resumen.")
                         && draft.socialLinks().equals(List.of(
                                 new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara"),
                                 new SocialLink(SocialPlatform.WEBSITE, "https://example.com"))))))
@@ -123,7 +125,8 @@ class AdminProfileControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_BODY))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.fullName").value("Erickson Vergara"));
+                .andExpect(jsonPath("$.fullName").value("Erickson Vergara"))
+                .andExpect(jsonPath("$.summary").value("Resumen."));
     }
 
     @Test

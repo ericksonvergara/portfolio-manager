@@ -39,6 +39,9 @@ public class ProfileJpaEntity {
     @Column(nullable = false, length = 150)
     private String headline;
 
+    @Column(length = 200)
+    private String summary;
+
     @Column(nullable = false, length = 2000)
     private String about;
 
@@ -71,6 +74,7 @@ public class ProfileJpaEntity {
     void apply(ProfileDraft draft) {
         fullName = draft.fullName();
         headline = draft.headline();
+        summary = draft.summary();
         about = draft.about();
         email = draft.email();
         location = draft.location();
@@ -105,6 +109,10 @@ public class ProfileJpaEntity {
 
     public String getHeadline() {
         return headline;
+    }
+
+    public String getSummary() {
+        return summary;
     }
 
     public String getAbout() {

@@ -34,6 +34,7 @@ vi.mock('../../features/admin/profile/adminProfileApi', () => ({
 const PROFILE: Profile = {
   fullName: 'Erickson Vergara',
   headline: 'Desarrollador Full Stack',
+  summary: 'Resumen corto.',
   about: 'Presentación.',
   photoUrl: null,
   email: 'contacto@example.com',
@@ -109,6 +110,7 @@ describe('ProfilePage', () => {
       {
         fullName: 'Erickson Vergara Rojas',
         headline: 'Desarrollador Full Stack',
+        summary: 'Resumen corto.',
         about: 'Presentación.',
         email: 'nuevo@example.com',
         location: 'Colombia',

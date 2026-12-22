@@ -30,6 +30,7 @@ export function ProfileForm({ defaultValues, onSubmit }: ProfileFormProps) {
     formState: { errors, isSubmitting },
   } = useForm<ProfileFormValues>({ mode: 'onTouched', defaultValues })
   const about = useWatch({ control, name: 'about' })
+  const summary = useWatch({ control, name: 'summary' })
 
   const submit = async (values: ProfileFormValues) => {
     try {
@@ -111,6 +112,28 @@ export function ProfileForm({ defaultValues, onSubmit }: ProfileFormProps) {
           />
           {fieldError('headline')}
         </div>
+      </div>
+
+      <div>
+        {label('summary', 'Resumen', true)}
+        <textarea
+          id="summary"
+          rows={2}
+          placeholder="Creo aplicaciones web rápidas y fáciles de mantener."
+          className={INPUT_CLASS}
+          aria-invalid={errors.summary ? 'true' : 'false'}
+          aria-describedby={
+            errors.summary ? 'summary-help summary-error' : 'summary-help'
+          }
+          {...register('summary', {
+            maxLength: { value: 200, message: 'Máximo 200 caracteres.' },
+          })}
+        />
+        <p id="summary-help" className="mt-1 text-xs text-slate-500">
+          Una o dos frases que se muestran en la presentación del portafolio.{' '}
+          {summary.length}/200
+        </p>
+        {fieldError('summary')}
       </div>
 
       <div>

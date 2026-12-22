@@ -99,51 +99,141 @@ export function HeroSection({ profile }: { profile: Profile | null }) {
   return (
     <section
       id={SECTION_IDS.home}
-      className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-28 md:grid-cols-[auto_1fr]"
+      aria-labelledby={`${SECTION_IDS.home}-title`}
+      className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-24 sm:px-6 sm:pt-20 md:min-h-[calc(100svh-5rem)] md:grid-cols-[1.15fr_1fr] md:pb-28"
     >
+      <div className="min-w-0">
+        <h1
+          id={`${SECTION_IDS.home}-title`}
+          className="text-4xl font-bold tracking-tight text-balance text-ink-50 sm:text-6xl"
+        >
+          <span className="block text-2xl font-semibold text-ink-200 sm:text-3xl">
+            Hola, soy
+          </span>{' '}
+          <span className="mt-2 inline text-accent-400 [text-shadow:0_0_28px_rgb(34_211_238/0.35)]">
+            {profile.fullName}
+          </span>
+          <span aria-hidden="true" className="hero-cursor" />
+        </h1>
+        <p className="mt-5 text-xl font-semibold text-ink-50 sm:text-2xl">
+          {profile.headline}
+        </p>
+        {profile.summary && (
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-300">
+            {profile.summary}
+          </p>
+        )}
+        {profile.location && (
+          <p className="mt-4 flex items-center gap-2 text-sm text-ink-300">
+            <PinIcon />
+            {profile.location}
+          </p>
+        )}
+        <div className="mt-8 flex flex-wrap gap-4">
+          <a
+            href={`#${SECTION_IDS.portfolio}`}
+            className="btn btn-primary px-5 py-3"
+          >
+            Ver mis proyectos
+            <ArrowIcon />
+          </a>
+          {profile.cvUrl && (
+            <a
+              href={profile.cvUrl}
+              download
+              className="btn btn-secondary px-5 py-3"
+            >
+              Descargar CV
+              <DownloadIcon />
+            </a>
+          )}
+        </div>
+        <div className="mt-8">
+          <SocialLinks links={profile.socialLinks} />
+        </div>
+      </div>
+
+      <HeroPortrait profile={profile} />
+
+      <a
+        href={`#${SECTION_IDS.about}`}
+        aria-label="Desliza para ir a Sobre mí"
+        className="focus-ring absolute bottom-4 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 rounded-lg px-2 py-1 text-xs font-medium tracking-widest text-ink-300 uppercase transition hover:text-accent-300 md:flex"
+      >
+        Desliza
+        <span aria-hidden="true" className="scroll-cue" />
+      </a>
+    </section>
+  )
+}
+
+/** The photo (or the initials) with a halo of light over decorative rings. */
+function HeroPortrait({ profile }: { profile: Profile }) {
+  return (
+    <div className="relative mx-auto flex aspect-square w-full max-w-72 items-center justify-center sm:max-w-96">
+      <div aria-hidden="true" className="hero-halo absolute inset-0" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-2 rounded-full border border-line-strong/70"
+      />
+      <div
+        aria-hidden="true"
+        className="hero-orbit absolute inset-8 rounded-full border border-dashed border-accent-400/35"
+      >
+        <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-accent-400 shadow-glow-strong" />
+      </div>
       {profile.photoUrl ? (
         <img
           src={profile.photoUrl}
           alt={`Fotografía de ${profile.fullName}`}
-          width={176}
-          height={176}
-          className="h-36 w-36 rounded-full object-cover shadow-glow-strong ring-2 ring-accent-400/60 sm:h-44 sm:w-44"
+          width={256}
+          height={256}
+          className="relative h-48 w-48 rounded-full object-cover shadow-glow-strong ring-2 ring-accent-400/70 sm:h-64 sm:w-64"
         />
       ) : (
         <div
           aria-hidden="true"
-          className="flex h-36 w-36 items-center justify-center rounded-full bg-night-800 text-4xl font-bold text-accent-300 shadow-glow-strong ring-2 ring-accent-400/60 sm:h-44 sm:w-44"
+          className="relative flex h-48 w-48 items-center justify-center rounded-full bg-night-800 text-6xl font-bold text-accent-300 shadow-glow-strong ring-2 ring-accent-400/70 sm:h-64 sm:w-64"
         >
           {initials(profile.fullName)}
         </div>
       )}
-      <div className="min-w-0">
-        <p className="text-sm font-semibold uppercase tracking-widest text-accent-400">
-          {profile.headline}
-        </p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight text-balance text-ink-50 sm:text-5xl">
-          {profile.fullName}
-        </h1>
-        {profile.location && (
-          <p className="mt-3 text-ink-300">{profile.location}</p>
-        )}
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <a
-            href={`#${SECTION_IDS.portfolio}`}
-            className="btn btn-primary px-5 py-2.5"
-          >
-            Ver proyectos
-          </a>
-          <a
-            href={`#${SECTION_IDS.contact}`}
-            className="btn btn-secondary px-5 py-2.5"
-          >
-            Contactar
-          </a>
-          <SocialLinks links={profile.socialLinks} />
-        </div>
-      </div>
-    </section>
+    </div>
+  )
+}
+
+const ICON_PROPS = {
+  'aria-hidden': true,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const
+
+function ArrowIcon() {
+  return (
+    <svg {...ICON_PROPS} className="h-4 w-4">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  )
+}
+
+function DownloadIcon() {
+  return (
+    <svg {...ICON_PROPS} className="h-4 w-4">
+      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+    </svg>
+  )
+}
+
+function PinIcon() {
+  return (
+    <svg {...ICON_PROPS} className="h-4 w-4 text-accent-400">
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
   )
 }
 

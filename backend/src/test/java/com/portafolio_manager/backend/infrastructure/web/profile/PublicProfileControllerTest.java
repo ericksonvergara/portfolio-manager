@@ -40,6 +40,7 @@ class PublicProfileControllerTest {
         when(getPublicProfileUseCase.execute(null)).thenReturn(new Profile(
                 "Erickson Vergara",
                 "Desarrollador Full Stack",
+                "Resumen corto",
                 "Presentación",
                 null,
                 "contacto@example.com",
@@ -54,6 +55,7 @@ class PublicProfileControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Erickson Vergara"))
                 .andExpect(jsonPath("$.headline").value("Desarrollador Full Stack"))
+                .andExpect(jsonPath("$.summary").value("Resumen corto"))
                 .andExpect(jsonPath("$.photoUrl").doesNotExist())
                 .andExpect(jsonPath("$.email").value("contacto@example.com"))
                 .andExpect(jsonPath("$.socialLinks[0].platform").value("GITHUB"))

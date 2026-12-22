@@ -18,11 +18,15 @@ export interface SocialLink {
 export interface Profile {
   fullName: string
   headline: string
+  /** Short text for the landing presentation (HU033); null when not set. */
+  summary: string | null
   about: string
   photoUrl: string | null
   email: string
   location: string | null
   socialLinks: SocialLink[]
+  /** The downloadable CV (HU035); the button is shown only when it is published. */
+  cvUrl?: string | null
 }
 
 export interface Technology {

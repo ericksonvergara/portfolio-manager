@@ -12,6 +12,7 @@ export { EMAIL_PATTERN } from '../../../services/validation'
 export interface ProfileFormValues {
   fullName: string
   headline: string
+  summary: string
   about: string
   email: string
   location: string
@@ -27,6 +28,7 @@ const NO_LINKS = Object.fromEntries(PLATFORMS.map((p) => [p, ''])) as Record<
 export const EMPTY_PROFILE: ProfileFormValues = {
   fullName: '',
   headline: '',
+  summary: '',
   about: '',
   email: '',
   location: '',
@@ -39,6 +41,7 @@ export function fromProfile(profile: Profile): ProfileFormValues {
   return {
     fullName: profile.fullName,
     headline: profile.headline,
+    summary: profile.summary ?? '',
     about: profile.about,
     email: profile.email,
     location: profile.location ?? '',
@@ -50,6 +53,7 @@ export function toProfileInput(values: ProfileFormValues): ProfileInput {
   return {
     fullName: values.fullName.trim(),
     headline: values.headline.trim(),
+    summary: values.summary.trim() || null,
     about: values.about.trim(),
     email: values.email.trim(),
     location: values.location.trim() || null,

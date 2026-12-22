@@ -12,6 +12,7 @@ import {
 const PROFILE: Profile = {
   fullName: 'Erickson Vergara',
   headline: 'Desarrollador Full Stack',
+  summary: null,
   about: 'Presentación.',
   photoUrl: '/uploads/foto.png',
   email: 'contacto@example.com',
@@ -39,12 +40,14 @@ describe('profileFormModel', () => {
   it('turns the profile into form values and back, in the order of the platforms', () => {
     const values = fromProfile(PROFILE)
     expect(values.location).toBe('')
+    expect(values.summary).toBe('')
     expect(values.links.GITHUB).toBe('https://github.com/ericksonvergara')
     expect(values.links.LINKEDIN).toBe('')
 
     expect(toProfileInput(values)).toEqual({
       fullName: 'Erickson Vergara',
       headline: 'Desarrollador Full Stack',
+      summary: null,
       about: 'Presentación.',
       email: 'contacto@example.com',
       location: null,
@@ -60,6 +63,7 @@ describe('profileFormModel', () => {
       ...EMPTY_PROFILE,
       fullName: '  Erickson ',
       email: ' contacto@example.com ',
+      summary: '  Creo aplicaciones web. ',
       location: '  Colombia ',
       links: {
         ...EMPTY_PROFILE.links,
@@ -69,6 +73,7 @@ describe('profileFormModel', () => {
     })
     expect(input.fullName).toBe('Erickson')
     expect(input.email).toBe('contacto@example.com')
+    expect(input.summary).toBe('Creo aplicaciones web.')
     expect(input.location).toBe('Colombia')
     expect(input.socialLinks).toEqual([
       { platform: 'LINKEDIN', url: 'https://linkedin.com/in/e' },

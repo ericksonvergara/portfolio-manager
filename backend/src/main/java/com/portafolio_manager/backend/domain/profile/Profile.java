@@ -4,11 +4,12 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Public profile of the portfolio owner. The photo and the location are optional.
+ * Public profile of the portfolio owner. The summary, the photo and the location are optional.
  */
 public record Profile(
         String fullName,
         String headline,
+        String summary,
         String about,
         String photoUrl,
         String email,

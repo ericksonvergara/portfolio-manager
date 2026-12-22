@@ -15,6 +15,10 @@ public record ProfileResponse(
         @Schema(description = "Titular profesional", example = "Desarrollador Full Stack")
         String headline,
 
+        @Schema(description = "Resumen corto para la presentación; puede ser nulo", nullable = true,
+                example = "Construyo aplicaciones web de extremo a extremo con Java, Spring Boot y React.")
+        String summary,
+
         @Schema(description = "Presentación personal")
         String about,
 
@@ -35,6 +39,7 @@ public record ProfileResponse(
         return new ProfileResponse(
                 profile.fullName(),
                 profile.headline(),
+                profile.summary(),
                 profile.about(),
                 profile.photoUrl(),
                 profile.email(),

@@ -7,6 +7,7 @@ vi.mock('./features/landing/landingApi', () => ({
     Promise.resolve({
       fullName: 'Erickson Vergara',
       headline: 'Desarrollador Full Stack',
+      summary: null,
       about: 'Presentación',
       photoUrl: null,
       email: 'contacto@example.com',
@@ -24,7 +25,7 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Erickson Vergara',
+        name: 'Hola, soy Erickson Vergara',
       }),
     ).toBeInTheDocument()
   })
