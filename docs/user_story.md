@@ -371,6 +371,134 @@ Registrar
 
 ---
 
+# Epic 10 - Rediseño Visual
+
+## HU031 - Aplicar la nueva identidad visual
+
+**Como** visitante
+**Quiero** ver el portafolio con una identidad visual moderna y coherente
+**Para** percibir un perfil profesional y cuidado.
+
+### Criterios de aceptación
+
+* Fondo azul noche, color de acento cian y tarjetas translúcidas con borde y brillo.
+* Tipografía y espaciados comunes definidos como tokens del tema.
+* Se aplica a la Landing Page y al detalle de proyecto.
+* El contraste del texto cumple WCAG AA.
+* Las animaciones se desactivan con `prefers-reduced-motion`.
+* El diseño se adapta a móvil, tableta y escritorio.
+
+---
+
+## HU032 - Rediseñar la cabecera y el pie de página
+
+**Como** visitante
+**Quiero** una navegación clara y siempre visible
+**Para** moverme entre las secciones del portafolio.
+
+### Criterios de aceptación
+
+* La navegación resalta la sección visible.
+* El botón **Hablemos** lleva a la sección de contacto.
+* En móvil la navegación se muestra en un menú desplegable accesible.
+* El pie de página tiene enlaces a las secciones y un botón **Volver arriba**.
+
+---
+
+## HU033 - Rediseñar la presentación
+
+**Como** visitante
+**Quiero** una presentación impactante al entrar al sitio
+**Para** saber de inmediato quién es el desarrollador y qué hace.
+
+### Criterios de aceptación
+
+* Saludo **Hola, soy** con el nombre en el color de acento y un cursor animado.
+* Se muestran el titular profesional y un resumen.
+* Botones **Ver mis proyectos** y **Descargar CV** (este solo si hay un CV publicado).
+* Las redes sociales se muestran como botones con ícono.
+* La fotografía del perfil se muestra con un halo de luz sobre un fondo decorativo.
+* Un indicador invita a desplazarse hacia el contenido.
+
+---
+
+## HU034 - Mostrar indicadores profesionales
+
+**Como** visitante
+**Quiero** ver indicadores de la trayectoria del desarrollador
+**Para** valorar su experiencia de un vistazo.
+
+### Criterios de aceptación
+
+* El administrador registra en el perfil el año de inicio de su carrera.
+* Los años de experiencia se calculan a partir de ese año.
+* El número de proyectos publicados se calcula automáticamente.
+* El número de tecnologías del catálogo se calcula automáticamente.
+* Un indicador sin datos no se muestra.
+
+---
+
+## HU035 - Publicar disponibilidad y CV descargable
+
+**Como** administrador
+**Quiero** indicar mi disponibilidad y publicar mi CV
+**Para** que los visitantes puedan contactarme y conocer mi trayectoria completa.
+
+### Criterios de aceptación
+
+* El perfil tiene una opción **Disponible para nuevos proyectos**.
+* Cuando está activa, la presentación muestra la etiqueta de disponibilidad.
+* El administrador sube un CV en PDF desde el panel.
+* Se valida el tipo real del archivo y su tamaño máximo.
+* El CV se puede reemplazar y eliminar.
+* Cada cambio del CV queda registrado en la auditoría.
+
+---
+
+## HU036 - Mostrar tecnologías con logo y nivel
+
+**Como** visitante
+**Quiero** ver las tecnologías con su logo y nivel de dominio
+**Para** identificar rápidamente las habilidades del desarrollador.
+
+### Criterios de aceptación
+
+* Cada tecnología tiene un nivel opcional (Básico, Intermedio o Avanzado).
+* El administrador edita el nivel desde el catálogo de tecnologías.
+* Las tecnologías se muestran en tarjetas con su logo y su nivel.
+* Si no hay un logo para la tecnología, se muestra su inicial.
+* Las tarjetas se agrupan por categoría.
+
+---
+
+## HU037 - Rediseñar las tarjetas de proyectos
+
+**Como** visitante
+**Quiero** ver los proyectos en tarjetas atractivas
+**Para** elegir cuáles explorar en detalle.
+
+### Criterios de aceptación
+
+* Cada tarjeta muestra la portada, la descripción corta y las tecnologías como etiquetas.
+* Un ícono de enlace externo abre el proyecto publicado cuando existe.
+* Los proyectos destacados aparecen primero.
+* Se mantienen la búsqueda y el filtro de proyectos.
+
+---
+
+## HU038 - Añadir una llamada a la acción de contacto
+
+**Como** visitante
+**Quiero** una invitación clara a contactar
+**Para** proponer un proyecto o una colaboración.
+
+### Criterios de aceptación
+
+* Antes del pie de página se muestra el mensaje **Construyamos algo increíble juntos**.
+* El botón **Ponte en contacto** lleva al formulario de contacto.
+
+---
+
 # Resumen del Backlog
 
 | Epic                 |                   Historias |
@@ -384,6 +512,7 @@ Registrar
 | Auditoría            |                           1 |
 | Analítica de Visitas |                           3 |
 | Reglas de Negocio    |                           3 |
-| **Total**            | **30 Historias de Usuario** |
+| Rediseño Visual      |                           8 |
+| **Total**            | **38 Historias de Usuario** |
 
 Este backlog cubre los requerimientos funcionales definidos en la especificación y considera las principales reglas de negocio del proyecto, dejando una base adecuada para planificar sprints e implementar la solución de forma incremental. 
