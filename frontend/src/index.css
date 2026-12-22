@@ -58,179 +58,176 @@
   }
 }
 
-/* Page background: night blue with two cyan glows and a faint grid, fixed while scrolling. */
-@utility site-backdrop {
-  background-color: var(--color-night-950);
-  background-image:
-    radial-gradient(
-      60rem 40rem at 10% -10%,
-      rgb(34 211 238 / 0.12),
-      transparent 60%
-    ),
-    radial-gradient(
-      50rem 35rem at 100% 20%,
-      rgb(6 182 212 / 0.08),
-      transparent 60%
-    ),
-    linear-gradient(rgb(34 211 238 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(34 211 238 / 0.035) 1px, transparent 1px);
-  background-size:
-    auto,
-    auto,
-    48px 48px,
-    48px 48px;
-  background-attachment: fixed;
-  color: var(--color-ink-200);
-}
+/*
+ * Reusable classes of the visual identity, written as plain CSS (no nesting) in the components
+ * layer: Tailwind utilities in the markup (padding, radius...) still override them.
+ */
+@layer components {
+  /* Page background: night blue with two cyan glows and a faint grid, fixed while scrolling. */
+  .site-backdrop {
+    background-color: var(--color-night-950);
+    background-image:
+      radial-gradient(
+        60rem 40rem at 10% -10%,
+        rgb(34 211 238 / 0.12),
+        transparent 60%
+      ),
+      radial-gradient(
+        50rem 35rem at 100% 20%,
+        rgb(6 182 212 / 0.08),
+        transparent 60%
+      ),
+      linear-gradient(rgb(34 211 238 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(34 211 238 / 0.035) 1px, transparent 1px);
+    background-size:
+      auto,
+      auto,
+      48px 48px,
+      48px 48px;
+    background-attachment: fixed;
+    color: var(--color-ink-200);
+  }
 
-/* Translucent card with a thin cyan border. */
-@utility surface {
-  border: 1px solid var(--color-line);
-  border-radius: 1rem;
-  background-image: linear-gradient(
-    160deg,
-    rgb(16 37 59 / 0.75),
-    rgb(7 17 31 / 0.8)
-  );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.04),
-    0 18px 40px -24px rgb(0 0 0 / 0.8);
-  backdrop-filter: blur(10px);
-}
+  /* Translucent card with a thin cyan border. */
+  .surface {
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background-image: linear-gradient(
+      160deg,
+      rgb(16 37 59 / 0.75),
+      rgb(7 17 31 / 0.8)
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.04),
+      0 18px 40px -24px rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(10px);
+  }
 
-/* A card that reacts to the pointer and to the keyboard focus inside it. */
-@utility surface-interactive {
-  transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    transform 200ms ease;
+  /* A card that reacts to the pointer and to the keyboard focus inside it. */
+  .surface-interactive {
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
 
-  &:hover,
-  &:focus-within {
+  .surface-interactive:hover,
+  .surface-interactive:focus-within {
     border-color: var(--color-line-strong);
     box-shadow: var(--shadow-glow);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    &:hover {
+    .surface-interactive:hover {
       transform: translateY(-2px);
     }
   }
-}
 
-/* Visible keyboard focus, the same everywhere. */
-@utility focus-ring {
-  &:focus {
+  /* Visible keyboard focus, the same everywhere. */
+  .focus-ring:focus,
+  .btn:focus {
     outline: none;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--color-accent-300);
-    outline-offset: 2px;
-  }
-}
-
-@utility btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.75rem;
-  font-weight: 600;
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    color 200ms ease;
-
-  &:focus {
-    outline: none;
-  }
-
-  &:focus-visible {
+  .focus-ring:focus-visible,
+  .btn:focus-visible {
     outline: 2px solid var(--color-accent-300);
     outline-offset: 2px;
   }
 
-  &:disabled {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      color 200ms ease;
+  }
+
+  .btn:disabled {
     cursor: not-allowed;
     opacity: 0.6;
   }
-}
 
-/* Main action: cyan with dark text (contrast above 10:1) and a glow. */
-@utility btn-primary {
-  background-color: var(--color-accent-400);
-  color: var(--color-accent-950);
-  box-shadow: var(--shadow-glow);
+  /* Main action: cyan with dark text (contrast above 10:1) and a glow. */
+  .btn-primary {
+    background-color: var(--color-accent-400);
+    color: var(--color-accent-950);
+    box-shadow: var(--shadow-glow);
+  }
 
-  &:hover:not(:disabled) {
+  .btn-primary:hover:not(:disabled) {
     background-color: var(--color-accent-300);
     box-shadow: var(--shadow-glow-strong);
   }
-}
 
-/* Secondary action: outlined. */
-@utility btn-secondary {
-  border: 1px solid var(--color-line-strong);
-  background-color: rgb(11 26 44 / 0.6);
-  color: var(--color-ink-50);
+  /* Secondary action: outlined. */
+  .btn-secondary {
+    border: 1px solid var(--color-line-strong);
+    background-color: rgb(11 26 44 / 0.6);
+    color: var(--color-ink-50);
+  }
 
-  &:hover:not(:disabled) {
+  .btn-secondary:hover:not(:disabled) {
     border-color: var(--color-accent-400);
     color: var(--color-accent-200);
   }
-}
 
-/* Small label: technologies of a project, filters, badges. */
-@utility chip {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 9999px;
-  background-color: rgb(34 211 238 / 0.06);
-  color: var(--color-ink-200);
-}
+  /* Small label: technologies of a project, filters, badges. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 9999px;
+    background-color: rgb(34 211 238 / 0.06);
+    color: var(--color-ink-200);
+  }
 
-/* Small uppercase label above a section title. */
-@utility eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 9999px;
-  background-color: rgb(34 211 238 / 0.08);
-  padding: 0.25rem 0.75rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-accent-300);
-}
+  /* Small uppercase label above a section title. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 9999px;
+    background-color: rgb(34 211 238 / 0.08);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent-300);
+  }
 
-/* Form fields of the public site. */
-@utility field {
-  width: 100%;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 0.75rem;
-  background-color: rgb(7 17 31 / 0.8);
-  padding: 0.5rem 0.75rem;
-  color: var(--color-ink-50);
-  outline: none;
-  transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+  /* Form fields of the public site. */
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.75rem;
+    background-color: rgb(7 17 31 / 0.8);
+    padding: 0.5rem 0.75rem;
+    color: var(--color-ink-50);
+    outline: none;
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
 
-  &::placeholder {
+  .field::placeholder {
     color: var(--color-ink-400);
   }
 
-  &:focus {
+  .field:focus {
     border-color: var(--color-accent-400);
     box-shadow: 0 0 0 3px rgb(34 211 238 / 0.25);
   }
 
-  &[aria-invalid='true'] {
+  .field[aria-invalid='true'] {
     border-color: #f87171;
   }
 }
