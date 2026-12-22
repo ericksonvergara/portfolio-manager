@@ -1,7 +1,7 @@
 # ============================================================================
 # Portfolio Manager
 # File: .github/workflows/release.yml
-# Version: 1.0.2
+# Version: 1.0.3
 # Description: Automated Release Workflow
 # Author: Erickson Vergara
 # Repository: https://github.com/ericksonvergara/portfolio-manager
@@ -33,14 +33,18 @@ jobs:
       - name: Generate Release Notes
         id: release_notes
         run: |
-          echo "## Portfolio Manager Release" > RELEASE_NOTES.md
-          echo "" >> RELEASE_NOTES.md
-          echo "### What's Included" >> RELEASE_NOTES.md
-          # One line per commit; the merge commits of the Pull Requests are left out.
-          git log --no-merges --pretty=format:"- %s" $(git describe --tags --abbrev=0 HEAD^)..HEAD >> RELEASE_NOTES.md
+          previous_tag="$(git describe --tags --abbrev=0 HEAD^)"
+          {
+            echo "## Portfolio Manager Release"
+            echo ""
+            echo "### What's Included"
+            # One line per commit; the merge commits of the Pull Requests are left out.
+            git log --no-merges --pretty=format:"- %s" "${previous_tag}..HEAD"
+          } > RELEASE_NOTES.md
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        # softprops/action-gh-release v2, pinned to its commit: a moved tag cannot change what runs here.
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         with:
           generate_release_notes: true
           body_path: RELEASE_NOTES.md

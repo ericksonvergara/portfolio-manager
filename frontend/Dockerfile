@@ -4,7 +4,8 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci
+# Exact versions from the lock file; no install scripts run (only fsevents, macOS-only, has one).
+RUN npm ci --ignore-scripts
 
 COPY . .
 
@@ -14,9 +15,13 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-RUN npm install -g serve
+# Pinned, and without install scripts: the static server is the only package of this image.
+RUN npm install --global --ignore-scripts serve@14.2.8
 
-COPY --from=builder /app/dist ./dist
+COPY --from=builder --chown=node:node /app/dist ./dist
+
+# The image's unprivileged user: the server only reads ./dist and listens on a port above 1024.
+USER node
 
 EXPOSE 3000
 

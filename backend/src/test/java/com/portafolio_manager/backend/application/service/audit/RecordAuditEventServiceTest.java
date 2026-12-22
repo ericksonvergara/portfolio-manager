@@ -4,6 +4,8 @@ import com.portafolio_manager.backend.application.port.out.audit.AuditLogReposit
 import com.portafolio_manager.backend.application.port.out.user.UserRepositoryPort;
 import com.portafolio_manager.backend.domain.audit.AuditAction;
 import com.portafolio_manager.backend.domain.audit.AuditEntry;
+import com.portafolio_manager.backend.domain.audit.AuditQuery;
+import com.portafolio_manager.backend.domain.audit.AuditPage;
 import com.portafolio_manager.backend.domain.audit.AuditEvent;
 import com.portafolio_manager.backend.domain.user.Role;
 import com.portafolio_manager.backend.domain.user.User;
@@ -12,9 +14,11 @@ import org.junit.jupiter.api.Test;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -58,5 +62,23 @@ class RecordAuditEventServiceTest {
 
         verify(auditLog).append(new AuditEntry(null, NOW, null, "nadie@example.com", AuditAction.LOGIN_FAILED,
                 null, null, null, "203.0.113.9"));
+    }
+
+    @Test
+    void shouldRecordAnEventWithoutEmailAsIs() {
+        service.execute(AuditEvent.of(AuditAction.LOGIN_FAILED, null, null, "203.0.113.9"));
+
+        verify(auditLog).append(new AuditEntry(null, NOW, null, null, AuditAction.LOGIN_FAILED,
+                null, null, null, "203.0.113.9"));
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    void shouldListThePageThatWasAskedFor() {
+        AuditQuery query = new AuditQuery(AuditAction.LOGIN_FAILED, 1, 20);
+        AuditPage page = new AuditPage(List.of(), 1, 20, 21);
+        when(auditLog.findPage(query)).thenReturn(page);
+
+        assertThat(new ListAuditEntriesService(auditLog).execute(query)).isSameAs(page);
     }
 }

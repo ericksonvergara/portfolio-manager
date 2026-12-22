@@ -1,0 +1,128 @@
+# ============================================================================
+# Portfolio Manager
+# File: deploy/docker-compose.prod.yaml
+# Version: 1.0.0
+# Description: Production stack (HT018): images published in GHCR, behind a
+#              Cloudflare Tunnel on the homelab
+# Author: Erickson Vergara
+# Repository: https://github.com/ericksonvergara/portfolio-manager
+# License: MIT
+# ============================================================================
+#
+# Run by deploy/deploy.sh, which sets APP_VERSION (the release tag) and reads
+# the secrets from the .env of the server. Differences with the development
+# stack (docker-compose.yaml): no build (the images of the release), no
+# Mailpit (MAIL_* points to a real SMTP server), nginx only listens on the
+# machine (cloudflared is the way in), no Swagger UI and log rotation.
+
+name: portfolio-manager
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  frontend:
+    image: "ghcr.io/ericksonvergara/portfolio-manager-frontend:${APP_VERSION:?APP_VERSION must be set}"
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.5"
+    logging: *logging
+    networks:
+      - portfolio-network
+
+  backend:
+    image: "ghcr.io/ericksonvergara/portfolio-manager-backend:${APP_VERSION:?APP_VERSION must be set}"
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: "1.5"
+    logging: *logging
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/${POSTGRES_DB:?POSTGRES_DB must be set}"
+      SPRING_DATASOURCE_USERNAME: "${POSTGRES_USER:?POSTGRES_USER must be set}"
+      SPRING_DATASOURCE_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}"
+      CORS_ALLOWED_ORIGINS: "${PUBLIC_URL:?PUBLIC_URL must be set (https://...)}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set (min. 32 bytes)}"
+      JWT_ACCESS_TOKEN_TTL: "${JWT_ACCESS_TOKEN_TTL:-15m}"
+      JWT_REFRESH_TOKEN_TTL: "${JWT_REFRESH_TOKEN_TTL:-7d}"
+      REFRESH_COOKIE_SECURE: "true"
+      ADMIN_NAME: "${ADMIN_NAME:-Administrador}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      API_DOCS_ENABLED: "${API_DOCS_ENABLED:-false}"
+      # Only the migrations: the demo seed never runs in production.
+      SPRING_FLYWAY_LOCATIONS: "classpath:db/migration"
+      MAIL_HOST: "${MAIL_HOST:-localhost}"
+      MAIL_PORT: "${MAIL_PORT:-587}"
+      MAIL_USERNAME: "${MAIL_USERNAME:-}"
+      MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
+      MAIL_SMTP_AUTH: "${MAIL_SMTP_AUTH:-true}"
+      MAIL_SMTP_STARTTLS: "${MAIL_SMTP_STARTTLS:-true}"
+      MAIL_FROM: "${MAIL_FROM:-Portfolio Manager <no-reply@portfolio.local>}"
+      PASSWORD_RESET_URL: "${PUBLIC_URL}/restablecer-contrasena"
+      PASSWORD_RESET_TTL: "${PASSWORD_RESET_TTL:-30m}"
+      CONTACT_MAX_MESSAGES: "${CONTACT_MAX_MESSAGES:-5}"
+      CONTACT_WINDOW: "${CONTACT_WINDOW:-1h}"
+      VISIT_DEDUP_WINDOW: "${VISIT_DEDUP_WINDOW:-30m}"
+      VISIT_RATE_LIMIT_MAX: "${VISIT_RATE_LIMIT_MAX:-60}"
+      VISIT_RATE_LIMIT_WINDOW: "${VISIT_RATE_LIMIT_WINDOW:-1m}"
+      STATS_TIMEZONE: "${STATS_TIMEZONE:-America/Bogota}"
+      UPLOADS_DIR: /app/uploads
+      UPLOAD_MAX_SIZE: "${UPLOAD_MAX_SIZE:-5MB}"
+      LOGGING_LEVEL_COM_PORTAFOLIO_MANAGER_BACKEND: "${APP_LOG_LEVEL:-INFO}"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - portfolio-network
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: "1.0"
+    logging: *logging
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB}"
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - portfolio-network
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: "0.25"
+    logging: *logging
+    # Only on this machine: the Cloudflare Tunnel (cloudflared) forwards the public hostname here.
+    # Never publish it on 0.0.0.0: nginx trusts CF-Connecting-IP from local addresses.
+    ports:
+      - "${HTTP_BIND:-127.0.0.1:8081}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - uploads:/usr/share/nginx/uploads:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - portfolio-network
+
+networks:
+  portfolio-network:
+
+volumes:
+  postgres-data:
+  uploads:

@@ -1,7 +1,7 @@
 # ============================================================================
 # Portfolio Manager
 # File: .github/workflows/ci.yml
-# Version: 1.2.0
+# Version: 1.5.0
 # Description: Continuous Integration Workflow
 # Author: Erickson Vergara
 # Repository: https://github.com/ericksonvergara/portfolio-manager
@@ -64,8 +64,29 @@ jobs:
       - name: Make Gradle Wrapper executable
         run: chmod +x gradlew
 
+      # build = compile + unit/integration tests + coverage rule (HT011) + executable jar (HT016).
       - name: Build & Test
-        run: ./gradlew clean test
+        run: ./gradlew clean build
+
+      - name: Publish Test Results
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: |
+          node .github/scripts/test-summary.js --title "Backend" \
+            --junit backend/build/test-results/test \
+            --jacoco backend/build/reports/jacoco/test/jacocoTestReport.xml
+
+      - name: Upload Test Reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: |
+            backend/build/reports/tests/test
+            backend/build/reports/jacoco/test
+            backend/build/test-results/test
+          if-no-files-found: ignore
+          retention-days: 14
 
   frontend:
     name: Frontend - Build & Test
@@ -87,13 +108,39 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install Dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check Formatting
+        run: npm run format:check
 
       - name: Run Tests
-        run: npm test -- --watch=false
+        run: npm run test:ci
 
+      # tsc -b type-checks the whole project before Vite bundles it.
       - name: Build Application
         run: npm run build
+
+      - name: Publish Test Results
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: |
+          node .github/scripts/test-summary.js --title "Frontend" \
+            --junit frontend/reports/junit.xml \
+            --vitest-coverage frontend/coverage/coverage-summary.json
+
+      - name: Upload Test Reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-test-reports
+          path: |
+            frontend/reports
+            frontend/coverage
+          if-no-files-found: ignore
+          retention-days: 14
 
   smoke:
     name: Smoke Test - Docker & Postman
@@ -155,6 +202,10 @@ jobs:
             --reporter-junit-export newman/results.xml \
             --color off
 
+      - name: Publish Postman Results
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test-summary.js --title "API (Postman / Newman)" --junit newman/results.xml
+
       - name: Upload Newman Results
         if: always()
         uses: actions/upload-artifact@v4
@@ -171,14 +222,119 @@ jobs:
         if: always()
         run: docker compose down -v
 
+  # Static analysis with SonarQube Cloud (HT012), fed with the reports of the two jobs above.
+  # Pull Requests from Dependabot and from forks get no repository secrets: only for them the analysis
+  # is skipped. Anywhere else a missing SONAR_TOKEN fails the job, so it can never pass unnoticed.
+  # The Free plan only analyzes the main branch of the project (develop) and Pull Requests: a push to
+  # any other branch is rejected by SonarQube, so the job only runs for those two (its code is analyzed
+  # anyway, in its Pull Request).
+  sonar:
+    name: SonarQube Cloud
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/develop' }}
+    needs:
+      - backend
+      - frontend
+
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          # The full history lets SonarQube tell new code from old (blame) and decorate the PR.
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            backend/build.gradle
+            backend/gradle/wrapper/gradle-wrapper.properties
+
+      # The Java analysis reads the bytecode; the tests already ran in the backend job.
+      - name: Compile the Backend
+        working-directory: backend
+        run: |
+          chmod +x gradlew
+          ./gradlew classes testClasses
+
+      - name: Download Backend Reports
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-test-reports
+          path: backend/build
+
+      - name: Download Frontend Reports
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-test-reports
+          path: frontend
+
+      - name: Check the Token
+        if: ${{ env.SONAR_TOKEN == '' }}
+        env:
+          WITHOUT_SECRETS: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]') }}
+        run: |
+          if [ "$WITHOUT_SECRETS" = true ]; then
+            echo "::notice::Pull Request from Dependabot or a fork: no SONAR_TOKEN, the analysis was skipped."
+          else
+            echo "::error::SONAR_TOKEN is missing: add it in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Analyze
+        if: ${{ env.SONAR_TOKEN != '' }}
+        # SonarSource/sonarqube-scan-action v8.5.0, pinned to its commit.
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        with:
+          # Waits for the SonarQube quality gate, so a failing one fails this job (and the Quality Gate).
+          args: >
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.java.libraries=/home/runner/.gradle/caches/modules-2/files-2.1/**/*.jar
+
+  # The single check the branch rules require. It always runs and fails unless every job succeeded:
+  # with a plain `needs`, a failed job would leave it "skipped", and GitHub counts a skipped required
+  # check as passed (HT017: stop the pipeline on errors).
   quality-gate:
     name: Quality Gate
     runs-on: ubuntu-latest
+    if: ${{ always() }}
     needs:
       - backend
       - frontend
       - smoke
+      - sonar
 
     steps:
-      - name: Quality Gate Passed
-        run: echo "✅ Backend, Frontend and Smoke Test completed successfully."
+      - name: Check the Jobs
+        env:
+          BACKEND: ${{ needs.backend.result }}
+          FRONTEND: ${{ needs.frontend.result }}
+          SMOKE: ${{ needs.smoke.result }}
+          SONAR: ${{ needs.sonar.result }}
+          # Same condition as the sonar job: where it does not apply, "skipped" is the expected result.
+          SONAR_APPLIES: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/develop' }}
+        run: |
+          if [ "$SONAR_APPLIES" != true ] && [ "$SONAR" = skipped ]; then
+            SONAR="not applicable"
+          fi
+          {
+            echo "## Quality Gate"
+            echo ""
+            echo "| Job | Result |"
+            echo "|---|---|"
+            echo "| Backend - Build & Test | $BACKEND |"
+            echo "| Frontend - Build & Test | $FRONTEND |"
+            echo "| Smoke Test - Docker & Postman | $SMOKE |"
+            echo "| SonarQube Cloud | $SONAR |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BACKEND" != success ] || [ "$FRONTEND" != success ] || [ "$SMOKE" != success ] || { [ "$SONAR" != success ] && [ "$SONAR" != "not applicable" ]; }; then
+            echo "::error::Quality Gate failed: backend=$BACKEND, frontend=$FRONTEND, smoke=$SMOKE, sonar=$SONAR."
+            exit 1
+          fi
+          echo "✅ Backend, Frontend, Smoke Test and SonarQube Cloud completed successfully."

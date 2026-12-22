@@ -25,6 +25,7 @@ dist-ssr/
 
 # Test / Coverage
 coverage/
+reports/
 playwright-report/
 test-results/
 

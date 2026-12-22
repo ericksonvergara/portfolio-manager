@@ -4,8 +4,8 @@
   ----------- ---------------------------
   Proyecto    Portfolio Manager
   Documento   06-branching-strategy.md
-  Versión     1.8
-  Fecha       2026-10-30
+  Versión     1.11
+  Fecha       2026-12-04
   Estado      Aprobado
 
 ------------------------------------------------------------------------
@@ -163,7 +163,9 @@ Ejemplos:
     historia incluida y la evidencia de QA. Las Issues ya están
     cerradas desde su merge en `develop`.
 -   Tras el merge: crear el tag `vX.Y.Z` y mover las tarjetas incluidas
-    de **🧪 Testing** a **✅ Done**.
+    de **🧪 Testing** a **✅ Done**. El tag crea el GitHub Release
+    (`release.yml`) y despliega la versión en producción (`deploy.yml`,
+    ver `docs/deploy/01-homelab.md`).
 -   Abrir con la plantilla (cambiar `vX.Y.Z` en el título):
     <https://github.com/ericksonvergara/portfolio-manager/compare/main...qa?quick_pull=1&template=release.md&title=release:+vX.Y.Z>
 
@@ -295,8 +297,45 @@ branches*):
     *Merge*).
 -   Require status checks to pass: `Validate branch name` y
     `Quality Gate`. `Quality Gate` solo pasa si pasan `Backend`,
-    `Frontend` y `Smoke Test - Docker & Postman` (stack completo con
-    Docker Compose y la colección de Postman con Newman).
+    `Frontend`, `Smoke Test - Docker & Postman` (stack completo con
+    Docker Compose y la colección de Postman con Newman) y
+    `SonarQube Cloud`. Se ejecuta
+    siempre y falla si alguno de los cuatro falla o se cancela: con un
+    `needs` simple quedaría *skipped*, y GitHub da por buena una
+    comprobación requerida que se omite.
+
+## Qué ejecuta el CI
+
+El workflow `ci.yml` corre en cada push a las ramas de trabajo y
+permanentes, y en cada Pull Request hacia `develop`, `qa` y `main`:
+
+-   **Backend - Build & Test**: `./gradlew clean build` (compila, corre
+    las pruebas unitarias y de integración, exige un 80 % de cobertura
+    de líneas y ramas en `domain` y `application` y genera el jar).
+-   **Frontend - Build & Test**: `npm ci`, lint (ESLint), formato
+    (Prettier), pruebas con cobertura (Vitest) y build (`tsc -b` y
+    Vite).
+-   **Smoke Test - Docker & Postman**: levanta el stack con Docker
+    Compose, comprueba las páginas y corre la colección de Postman con
+    Newman.
+-   **SonarQube Cloud**: con los informes de pruebas y cobertura de
+    los dos primeros jobs, analiza backend, frontend, Dockerfiles, nginx
+    y workflows (`sonar-project.properties`) y espera el *quality gate*
+    de SonarQube (*Sonar way*): si no pasa, el job falla. Comenta el
+    resultado en cada Pull Request. El plan Free solo analiza la rama
+    principal del proyecto (`develop`) y los Pull Requests, así que el
+    job solo corre en esos casos; en un push a otra rama no se ejecuta
+    y el Quality Gate lo da por no aplicable (ese código se analiza en
+    su Pull Request). Los Pull Requests de Dependabot o de forks no
+    reciben el secreto `SONAR_TOKEN`: para ellos el análisis se omite;
+    en cualquier otro caso, si falta el secreto, el job falla. El
+    *Automatic Analysis* de SonarQube Cloud debe seguir desactivado.
+
+Cada job publica sus resultados (pruebas, fallos y cobertura) en el
+resumen de la ejecución (*Actions → run → Summary*), anota los tests
+fallidos en el Pull Request y sube los informes completos como
+artefactos (`backend-test-reports`, `frontend-test-reports`,
+`newman-results`) durante 14 días.
 
 ------------------------------------------------------------------------
 
@@ -330,3 +369,12 @@ branches*):
                          variables opcionales (comentadas en
                          `.env.example`), que un entorno real suele
                          necesitar.
+  1.9       2026-12-02   El CI publica resultados y cobertura de cada
+                         job; lint y formato del frontend; build del
+                         backend con jar; Quality Gate falla si un
+                         job falla o se cancela (HT016, HT017).
+  1.10      2026-12-04   Análisis con SonarQube Cloud en el CI, parte
+                         del Quality Gate (HT012); solo en Pull
+                         Requests y en `develop` (plan Free).
+  1.11      2026-12-04   El tag de release también despliega en
+                         producción (HT018).

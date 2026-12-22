@@ -10,8 +10,8 @@ import {
 } from './passwordPolicy'
 import { SessionRestoring } from './SessionRestoring'
 import { useAuth } from './useAuth'
+import { EMAIL_PATTERN } from '../../services/validation'
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DEFAULT_REDIRECT = '/admin'
 
 function toErrorMessage(error: unknown): string {
