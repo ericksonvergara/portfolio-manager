@@ -18,6 +18,7 @@ import type {
   TechnologyLevel,
 } from './landingApi'
 import { SocialIcon } from './SocialIcon'
+import { type ProfessionalStat, professionalStats } from './professionalStats'
 import { type LogoLookup, useTechnologyLogos } from './useTechnologyLogos'
 import { initials, SECTION_IDS } from './sections'
 import { MAX_SEARCH_LENGTH, useProjectSearch } from './useProjectSearch'
@@ -83,7 +84,18 @@ function SocialLinks({ links }: { links: SocialLink[] }) {
   )
 }
 
-export function HeroSection({ profile }: { profile: Profile | null }) {
+interface HeroSectionProps {
+  profile: Profile | null
+  /** The published projects and the technologies of the catalog, counted for the figures (HU034). */
+  projectCount?: number
+  technologyCount?: number
+}
+
+export function HeroSection({
+  profile,
+  projectCount = 0,
+  technologyCount = 0,
+}: HeroSectionProps) {
   if (!profile) {
     return (
       <section
@@ -164,6 +176,13 @@ export function HeroSection({ profile }: { profile: Profile | null }) {
         <div className="mt-8">
           <SocialLinks links={profile.socialLinks} />
         </div>
+        <ProfessionalStats
+          stats={professionalStats({
+            careerStartYear: profile.careerStartYear,
+            projectCount,
+            technologyCount,
+          })}
+        />
       </div>
 
       <HeroPortrait profile={profile} />
@@ -177,6 +196,28 @@ export function HeroSection({ profile }: { profile: Profile | null }) {
         <span aria-hidden="true" className="scroll-cue" />
       </a>
     </section>
+  )
+}
+
+/** The figures of the presentation (HU034); nothing is rendered when none has data. */
+function ProfessionalStats({ stats }: { stats: ProfessionalStat[] }) {
+  if (stats.length === 0) return null
+  return (
+    <div role="group" aria-label="Indicadores profesionales">
+      <dl className="mt-10 grid max-w-lg grid-cols-3 gap-3">
+        {stats.map((stat) => (
+          <div
+            key={stat.id}
+            className="surface flex flex-col-reverse gap-1 px-4 py-3"
+          >
+            <dt className="text-xs leading-snug text-ink-300">{stat.label}</dt>
+            <dd className="text-2xl font-bold text-accent-300 tabular-nums sm:text-3xl">
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
 

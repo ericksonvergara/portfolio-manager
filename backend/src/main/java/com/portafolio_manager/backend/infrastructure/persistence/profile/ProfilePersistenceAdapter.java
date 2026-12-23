@@ -67,7 +67,8 @@ class ProfilePersistenceAdapter implements ProfileRepositoryPort {
                         .map(link -> new SocialLink(link.getPlatform(), link.getUrl()))
                         .toList(),
                 entity.isAvailable(),
-                entity.getCvUrl()
+                entity.getCvUrl(),
+                entity.getCareerStartYear()
         );
     }
 }

@@ -27,7 +27,8 @@ class GetPublicProfileServiceTest {
             "Colombia",
             List.of(new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara")),
             true,
-            "/uploads/cv.pdf"
+            "/uploads/cv.pdf",
+            2019
     );
 
     private final ProfileRepositoryPort repository = mock(ProfileRepositoryPort.class);

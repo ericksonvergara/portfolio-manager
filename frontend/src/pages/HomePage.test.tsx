@@ -77,6 +77,7 @@ const PROFILE: Profile = {
   ],
   available: false,
   cvUrl: null,
+  careerStartYear: null,
 }
 
 const TECHNOLOGIES: Technology[] = [

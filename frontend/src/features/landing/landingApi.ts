@@ -29,6 +29,8 @@ export interface Profile {
   available: boolean
   /** The downloadable CV (HU035); the button is shown only when it is published. */
   cvUrl: string | null
+  /** The year the career started (HU034): the years of experience are calculated from it. */
+  careerStartYear: number | null
 }
 
 /** How well the owner masters a technology (HU036). */

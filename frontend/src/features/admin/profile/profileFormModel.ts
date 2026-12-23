@@ -20,6 +20,32 @@ export interface ProfileFormValues {
   links: Record<SocialPlatform, string>
   /** "Disponible para nuevos proyectos" (HU035). */
   available: boolean
+  /** "Año de inicio de tu carrera" (HU034); empty when not set. */
+  careerStartYear: string
+}
+
+/** The earliest year the server accepts as the start of the career. */
+export const MIN_CAREER_START_YEAR = 1950
+
+export function careerStartYearMessage(
+  currentYear = new Date().getFullYear(),
+): string {
+  return `Ingresa un año entre ${MIN_CAREER_START_YEAR} y ${currentYear}.`
+}
+
+/** Validates the year the career started: empty, or a year from 1950 until the current one. */
+export function validateCareerStartYear(
+  value: string,
+  currentYear = new Date().getFullYear(),
+): true | string {
+  const year = value.trim()
+  if (year === '') return true
+  const message = careerStartYearMessage(currentYear)
+  if (!/^\d{4}$/.test(year)) return message
+  const number = Number(year)
+  return number >= MIN_CAREER_START_YEAR && number <= currentYear
+    ? true
+    : message
 }
 
 const NO_LINKS = Object.fromEntries(PLATFORMS.map((p) => [p, ''])) as Record<
@@ -36,6 +62,7 @@ export const EMPTY_PROFILE: ProfileFormValues = {
   location: '',
   links: NO_LINKS,
   available: false,
+  careerStartYear: '',
 }
 
 export function fromProfile(profile: Profile): ProfileFormValues {
@@ -50,6 +77,7 @@ export function fromProfile(profile: Profile): ProfileFormValues {
     location: profile.location ?? '',
     links,
     available: profile.available,
+    careerStartYear: profile.careerStartYear?.toString() ?? '',
   }
 }
 
@@ -65,12 +93,17 @@ export function toProfileInput(values: ProfileFormValues): ProfileInput {
       (platform) => ({ platform, url: values.links[platform].trim() }),
     ),
     available: values.available,
+    careerStartYear:
+      values.careerStartYear.trim() === ''
+        ? null
+        : Number(values.careerStartYear.trim()),
   }
 }
 
 /** The form rejects the submission with a field error; anything else is shown above the form. */
 /** The fields a server rejection can point to. */
-export type ProfileErrorField = 'email' | `links.${SocialPlatform}`
+export type ProfileErrorField =
+  'email' | 'careerStartYear' | `links.${SocialPlatform}`
 
 export class ProfileFormError extends Error {
   readonly field?: ProfileErrorField
@@ -92,6 +125,9 @@ export function toProfileFormError(error: unknown): ProfileFormError {
       'Ingresa un correo válido, por ejemplo contacto@dominio.com.',
       'email',
     )
+  }
+  if (status === 400 && message.startsWith('careerStartYear')) {
+    return new ProfileFormError(careerStartYearMessage(), 'careerStartYear')
   }
   const invalidLink =
     status === 400 ? /^([A-Z]+) link must be a valid/.exec(message) : null

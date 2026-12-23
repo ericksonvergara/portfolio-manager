@@ -60,6 +60,9 @@ public class ProfileJpaEntity {
     @Column(name = "cv_url", length = 500)
     private String cvUrl;
 
+    @Column(name = "career_start_year")
+    private Integer careerStartYear;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -85,6 +88,7 @@ public class ProfileJpaEntity {
         email = draft.email();
         location = draft.location();
         available = draft.available();
+        careerStartYear = draft.careerStartYear();
         updatedAt = Instant.now();
 
         // Links are updated in place by platform: removing and re-inserting one would break the unique
@@ -149,6 +153,10 @@ public class ProfileJpaEntity {
 
     public String getCvUrl() {
         return cvUrl;
+    }
+
+    public Integer getCareerStartYear() {
+        return careerStartYear;
     }
 
     public List<SocialLinkJpaEntity> getSocialLinks() {

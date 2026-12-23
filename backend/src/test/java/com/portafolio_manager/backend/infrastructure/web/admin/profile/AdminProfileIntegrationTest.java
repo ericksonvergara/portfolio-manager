@@ -123,15 +123,19 @@ class AdminProfileIntegrationTest extends AbstractPostgresIntegrationTest {
     @Test
     void shouldKeepTheCvAndTheAvailabilityWhenSavingAndReplaceOrRemoveTheCvFile() throws Exception {
         uploadCv("cv.pdf", "application/pdf", PDF).andExpect(status().isNotFound()); // save the profile first
-        save("Erickson Vergara", "contacto@example.com", "").andExpect(jsonPath("$.available").value(false));
+        save("Erickson Vergara", "contacto@example.com", "")
+                .andExpect(jsonPath("$.available").value(false))
+                .andExpect(jsonPath("$.careerStartYear").doesNotExist());
         mockMvc.perform(put("/api/admin/profile").header(HttpHeaders.AUTHORIZATION, admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "fullName": "Erickson Vergara", "headline": "Desarrollador", "about": "Presentación.",
-                                  "email": "contacto@example.com", "socialLinks": [], "available": true }
+                                  "email": "contacto@example.com", "socialLinks": [], "available": true,
+                                  "careerStartYear": 2019 }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.available").value(true));
+                .andExpect(jsonPath("$.available").value(true))
+                .andExpect(jsonPath("$.careerStartYear").value(2019));
 
         String first = JsonPath.read(uploadCv("CV Erickson.pdf", "application/pdf", PDF)
                 .andExpect(status().isOk())

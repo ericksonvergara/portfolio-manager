@@ -38,7 +38,10 @@ public record ProfileResponse(
         boolean available,
 
         @Schema(description = "URL del CV en PDF; puede ser nula", example = "/uploads/cv.pdf", nullable = true)
-        String cvUrl
+        String cvUrl,
+
+        @Schema(description = "Año de inicio de la carrera; puede ser nulo", example = "2019", nullable = true)
+        Integer careerStartYear
 ) {
 
     public static ProfileResponse from(Profile profile) {
@@ -52,7 +55,8 @@ public record ProfileResponse(
                 profile.location(),
                 profile.socialLinks().stream().map(SocialLinkResponse::from).toList(),
                 profile.available(),
-                profile.cvUrl()
+                profile.cvUrl(),
+                profile.careerStartYear()
         );
     }
 

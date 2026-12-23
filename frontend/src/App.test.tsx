@@ -15,6 +15,7 @@ vi.mock('./features/landing/landingApi', () => ({
       socialLinks: [],
       available: false,
       cvUrl: null,
+      careerStartYear: null,
     }),
   getTechnologies: () => Promise.resolve([]),
   getProjects: () => Promise.resolve([]),

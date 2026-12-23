@@ -100,6 +100,6 @@ class ProfileCvServicesTest {
 
     private static Profile profile(String cvUrl) {
         return new Profile("Erickson", "Titular", null, "Presentación", null, "contacto@example.com", null,
-                List.of(), true, cvUrl);
+                List.of(), true, cvUrl, null);
     }
 }

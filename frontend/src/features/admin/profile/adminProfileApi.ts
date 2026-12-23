@@ -12,6 +12,7 @@ export interface ProfileInput {
   location: string | null
   socialLinks: SocialLink[]
   available: boolean
+  careerStartYear: number | null
 }
 
 const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } }

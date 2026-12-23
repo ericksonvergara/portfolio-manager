@@ -17,6 +17,7 @@ const PROFILE: Profile = {
   ],
   available: false,
   cvUrl: null,
+  careerStartYear: null,
 }
 
 function renderHero(profile: Partial<Profile> = {}) {
@@ -119,5 +120,30 @@ describe('HeroSection (HU033)', () => {
     expect(
       screen.getByRole('link', { name: 'Desliza para ir a Sobre mí' }),
     ).toHaveAttribute('href', '#sobre-mi')
+  })
+
+  it('shows the professional figures that have data (HU034)', () => {
+    const { unmount } = render(
+      <HeroSection
+        profile={{ ...PROFILE, careerStartYear: new Date().getFullYear() - 6 }}
+        projectCount={4}
+        technologyCount={0}
+      />,
+    )
+
+    const stats = screen.getByRole('group', {
+      name: 'Indicadores profesionales',
+    })
+    expect(within(stats).getByText('Años de experiencia')).toBeInTheDocument()
+    expect(within(stats).getByText('6')).toBeInTheDocument()
+    expect(within(stats).getByText('Proyectos publicados')).toBeInTheDocument()
+    expect(within(stats).getByText('4')).toBeInTheDocument()
+    expect(within(stats).queryByText('Tecnologías')).not.toBeInTheDocument()
+    unmount()
+
+    renderHero()
+    expect(
+      screen.queryByRole('group', { name: 'Indicadores profesionales' }),
+    ).not.toBeInTheDocument()
   })
 })

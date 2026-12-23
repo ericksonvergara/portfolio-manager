@@ -6,6 +6,7 @@ import com.portafolio_manager.backend.domain.profile.SocialPlatform;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -37,7 +38,11 @@ record ProfileRequest(
         @NotNull @Size(max = 6) List<@Valid @NotNull SocialLinkRequest> socialLinks,
 
         @Schema(description = "Disponible para nuevos proyectos; si se omite, no", example = "true", nullable = true)
-        Boolean available
+        Boolean available,
+
+        @Schema(description = "Año de inicio de la carrera; con él se calculan los años de experiencia",
+                example = "2019", nullable = true)
+        @Min(ProfileDraft.MIN_CAREER_START_YEAR) Integer careerStartYear
 ) {
 
     ProfileDraft toDraft() {
@@ -49,7 +54,8 @@ record ProfileRequest(
                 email,
                 location,
                 socialLinks.stream().map(link -> new SocialLink(link.platform(), link.url().strip())).toList(),
-                Boolean.TRUE.equals(available)
+                Boolean.TRUE.equals(available),
+                careerStartYear
         );
     }
 
