@@ -17,7 +17,8 @@ public final class ProjectSlug {
                 .replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("(^-|-$)", "");
+                .replaceAll("^-", "")
+                .replaceAll("-$", "");
         if (slug.isEmpty()) {
             throw new InvalidProjectException("The project name must contain letters or digits");
         }
