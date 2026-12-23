@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { MemoryRouter } from 'react-router-dom'
@@ -282,6 +282,25 @@ describe('HomePage (HU001)', () => {
     ).toEqual(['#sobre-mi', '#tecnologias', '#portafolio', '#contacto'])
   })
 
+  it('invites to get in touch before the footer and leads to the contact form (HU038)', async () => {
+    const user = userEvent.setup()
+    renderHome()
+
+    const cta = await screen.findByRole('region', {
+      name: 'Construyamos algo increíble juntos',
+    })
+    // The banner is the last block of the page, right before the footer.
+    expect(cta.nextElementSibling).toBeNull()
+    expect(cta.parentElement?.nextElementSibling).toBe(
+      screen.getByRole('contentinfo'),
+    )
+    const button = within(cta).getByRole('link', { name: 'Ponte en contacto' })
+    expect(button).toHaveAttribute('href', '#contacto')
+
+    await user.click(button)
+    await waitFor(() => expect(screen.getByLabelText(/^Nombre/)).toHaveFocus())
+  })
+
   it('shows a placeholder while the profile is not set up', async () => {
     landingApi.profile = () => Promise.reject(httpError(404))
     renderHome()
@@ -293,6 +312,9 @@ describe('HomePage (HU001)', () => {
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('region', { name: 'Contacto' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: 'Ponte en contacto' }),
     ).not.toBeInTheDocument()
     expect(
       screen.getByRole('region', { name: 'Tecnologías' }),

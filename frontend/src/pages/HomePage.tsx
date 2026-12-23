@@ -1,5 +1,6 @@
 import {
   AboutSection,
+  ContactCta,
   ContactSection,
   HeroSection,
   PortfolioSection,
@@ -63,6 +64,7 @@ export function HomePage() {
         <TechnologiesSection technologies={technologies} />
         <PortfolioSection projects={projects} />
         {profile && <ContactSection profile={profile} />}
+        {profile && <ContactCta />}
       </main>
       <LandingFooter owner={owner} />
     </div>
