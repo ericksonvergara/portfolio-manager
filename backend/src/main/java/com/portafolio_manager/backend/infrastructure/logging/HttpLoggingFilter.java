@@ -14,7 +14,7 @@ import java.io.IOException;
 @Component
 public class HttpLoggingFilter extends OncePerRequestFilter {
 
-    private static final Logger logger =
+    private static final Logger log =
             LoggerFactory.getLogger(HttpLoggingFilter.class);
 
     @Override
@@ -45,11 +45,11 @@ public class HttpLoggingFilter extends OncePerRequestFilter {
         int status = response.getStatus();
 
         if (status >= 500) {
-            logger.error(message);
+            log.error(message);
         } else if (status >= 400) {
-            logger.warn(message);
+            log.warn(message);
         } else {
-            logger.info(message);
+            log.info(message);
         }
     }
 }

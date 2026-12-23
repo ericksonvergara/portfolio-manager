@@ -20,7 +20,7 @@ record AuditEntryResponse(
         @Schema(example = "7", nullable = true) Long targetId,
         @Schema(example = "Sistema ERP", nullable = true, description = "Nombre en el momento de la operación")
         String targetName,
-        @Schema(example = "190.25.14.77") String ip
+        @Schema(example = "203.0.113.7") String ip
 ) {
 
     static AuditEntryResponse from(AuditEntry entry) {
