@@ -13,12 +13,16 @@ export function useTechnologyLogos(): LogoLookup | null {
 
   useEffect(() => {
     let active = true
-    import('./technologyLogos')
-      .then((module) => module.technologyLogo)
-      .catch(() => NO_LOGOS)
-      .then((found) => {
-        if (active) setLookup(() => found)
-      })
+    const load = async () => {
+      let found: LogoLookup
+      try {
+        found = (await import('./technologyLogos')).technologyLogo
+      } catch {
+        found = NO_LOGOS
+      }
+      if (active) setLookup(() => found)
+    }
+    void load()
     return () => {
       active = false
     }
