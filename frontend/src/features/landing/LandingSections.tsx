@@ -693,3 +693,51 @@ export function ContactSection({ profile }: { profile: Profile }) {
     </Section>
   )
 }
+
+/**
+ * The invitation to get in touch shown before the footer (HU038). The button takes the visitor to
+ * the contact form and focuses its first field, so a keyboard user can start typing right away.
+ */
+export function ContactCta() {
+  // The browser handles the jump to the anchor first (it moves the focus itself), so the field is
+  // focused right after, without interrupting the scroll.
+  const goToForm = () => {
+    setTimeout(() => {
+      document.getElementById('contact-name')?.focus({ preventScroll: true })
+    }, 0)
+  }
+
+  return (
+    <section
+      aria-labelledby="cta-title"
+      className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20"
+    >
+      <div className="surface relative overflow-hidden px-6 py-12 text-center sm:px-12 sm:py-16">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgb(34_211_238/0.18),transparent_65%)]"
+        />
+        <div className="relative">
+          <h2
+            id="cta-title"
+            className="text-3xl font-bold tracking-tight text-balance text-ink-50 sm:text-4xl"
+          >
+            Construyamos algo increíble juntos
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-ink-300">
+            ¿Tienes un proyecto o una colaboración en mente? Cuéntame tu idea y
+            veamos cómo hacerla realidad.
+          </p>
+          <a
+            href={`#${SECTION_IDS.contact}`}
+            onClick={goToForm}
+            className="btn btn-primary mt-8 px-6 py-3"
+          >
+            Ponte en contacto
+            <ArrowIcon />
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
