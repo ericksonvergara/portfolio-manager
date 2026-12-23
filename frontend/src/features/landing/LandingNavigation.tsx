@@ -131,7 +131,7 @@ export function LandingHeader({ brand }: { brand: string }) {
                     href={`#${item.id}`}
                     aria-current={current ? 'location' : undefined}
                     onClick={() => setOpen(false)}
-                    className={`focus-ring block rounded-lg px-3 py-2 text-sm font-medium transition ${
+                    className={`focus-ring block rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition md:px-2 lg:px-3 ${
                       current
                         ? 'bg-accent-400/15 text-accent-200 shadow-glow'
                         : 'text-ink-200 hover:bg-night-700/60 hover:text-accent-200'
