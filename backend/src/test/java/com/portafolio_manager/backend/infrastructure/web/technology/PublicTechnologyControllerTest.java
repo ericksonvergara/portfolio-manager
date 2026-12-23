@@ -4,6 +4,7 @@ import com.portafolio_manager.backend.application.port.in.technology.ListTechnol
 import com.portafolio_manager.backend.application.port.out.auth.RevokedAccessTokenRepositoryPort;
 import com.portafolio_manager.backend.domain.technology.Technology;
 import com.portafolio_manager.backend.domain.technology.TechnologyCategory;
+import com.portafolio_manager.backend.domain.technology.TechnologyLevel;
 import com.portafolio_manager.backend.infrastructure.security.SecurityConfig;
 import com.portafolio_manager.backend.infrastructure.security.jwt.TestJwt;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,7 @@ class PublicTechnologyControllerTest {
     @Test
     void shouldReturnTheTechnologyCatalogToAnonymousVisitors() throws Exception {
         when(listTechnologiesUseCase.execute(null)).thenReturn(List.of(
-                new Technology(1L, "Java", TechnologyCategory.BACKEND),
+                new Technology(1L, "Java", TechnologyCategory.BACKEND, TechnologyLevel.ADVANCED),
                 new Technology(2L, "React", TechnologyCategory.FRONTEND)
         ));
 
@@ -45,6 +46,8 @@ class PublicTechnologyControllerTest {
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Java"))
                 .andExpect(jsonPath("$[0].category").value("BACKEND"))
-                .andExpect(jsonPath("$[1].name").value("React"));
+                .andExpect(jsonPath("$[0].level").value("ADVANCED"))
+                .andExpect(jsonPath("$[1].name").value("React"))
+                .andExpect(jsonPath("$[1].level").doesNotExist());
     }
 }

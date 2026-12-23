@@ -429,7 +429,8 @@
                   "  pm.expect(technologies).to.be.an('array');",
                   "  technologies.forEach((tech) => {",
                   "    pm.expect(tech.name).to.be.a('string').and.not.empty;",
-                  "    pm.expect(tech.category).to.be.oneOf(['BACKEND', 'FRONTEND', 'DATABASE', 'DEVOPS', 'MOBILE', 'TOOLS']);",
+                  "    pm.expect(tech.category).to.be.oneOf(['BACKEND', 'FRONTEND', 'DATABASE', 'DEVOPS', 'MOBILE', 'AI', 'TOOLS']);",
+                  "    pm.expect(tech.level === null || ['BASIC', 'INTERMEDIATE', 'ADVANCED'].includes(tech.level), `nivel de ${tech.name}`).to.be.true;",
                   "  });",
                   "});"
                 ]
@@ -1686,7 +1687,7 @@
           }
         },
         {
-          "name": "04 · Crear tecnología → 201",
+          "name": "04 · Crear tecnología con nivel → 201",
           "event": [
             {
               "listen": "test",
@@ -1698,6 +1699,7 @@
                   "pm.test('Se crea sin proyectos', () => {",
                   "  pm.expect(technology.name).to.eql(pm.collectionVariables.get('technologyName'));",
                   "  pm.expect(technology.projectCount).to.eql(0);",
+                  "  pm.expect(technology.level).to.eql('BASIC');",
                   "  pm.expect(pm.response.headers.get('Location')).to.eql(`/api/admin/technologies/${technology.id}`);",
                   "});",
                   "pm.collectionVariables.set('adminTechnologyId', technology.id);"
@@ -1711,7 +1713,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"{{technologyName}}\",\n  \"category\": \"TOOLS\",\n  \"displayOrder\": 99\n}",
+              "raw": "{\n  \"name\": \"{{technologyName}}\",\n  \"category\": \"TOOLS\",\n  \"level\": \"BASIC\",\n  \"displayOrder\": 99\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/api/admin/technologies"
@@ -1748,7 +1750,7 @@
           }
         },
         {
-          "name": "06 · Editar tecnología → 200",
+          "name": "06 · Editar tecnología y su nivel → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -1767,6 +1769,7 @@
                   "  const technology = pm.response.json();",
                   "  pm.expect(technology.name).to.eql(pm.collectionVariables.get('technologyName'));",
                   "  pm.expect(technology.category).to.eql('AI');",
+                  "  pm.expect(technology.level).to.eql('ADVANCED');",
                   "});"
                 ]
               }
@@ -1778,14 +1781,14 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"{{technologyName}}\",\n  \"category\": \"AI\",\n  \"displayOrder\": 98\n}",
+              "raw": "{\n  \"name\": \"{{technologyName}}\",\n  \"category\": \"AI\",\n  \"level\": \"ADVANCED\",\n  \"displayOrder\": 98\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/api/admin/technologies/{{adminTechnologyId}}"
           }
         },
         {
-          "name": "07 · La landing muestra la tecnología editada",
+          "name": "07 · La landing muestra la tecnología editada (con su nivel, HU036)",
           "event": [
             {
               "listen": "test",
@@ -1796,6 +1799,8 @@
                   "pm.test('El catálogo público es el mismo', () => {",
                   "  const names = pm.response.json().map((t) => t.name);",
                   "  pm.expect(names).to.include(pm.collectionVariables.get('technologyName'));",
+                  "  const edited = pm.response.json().find((t) => t.name === pm.collectionVariables.get('technologyName'));",
+                  "  pm.expect(edited.level).to.eql('ADVANCED');",
                   "});"
                 ]
               }

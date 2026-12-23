@@ -78,9 +78,9 @@ const PROFILE: Profile = {
 }
 
 const TECHNOLOGIES: Technology[] = [
-  { id: 1, name: 'Java', category: 'BACKEND' },
-  { id: 2, name: 'React', category: 'FRONTEND' },
-  { id: 3, name: 'Spring Boot', category: 'BACKEND' },
+  { id: 1, name: 'Java', category: 'BACKEND', level: 'ADVANCED' },
+  { id: 2, name: 'React', category: 'FRONTEND', level: 'INTERMEDIATE' },
+  { id: 3, name: 'Spring Boot', category: 'BACKEND', level: null },
 ]
 
 function httpError(status: number) {
@@ -214,7 +214,7 @@ describe('HomePage (HU001)', () => {
       within(backend)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['Java', 'Spring Boot'])
+    ).toEqual(['JavaAvanzado', 'Spring Boot'])
     expect(within(section).getByText('React')).toBeInTheDocument()
     expect(
       within(section).queryByRole('heading', { name: 'Móvil' }),

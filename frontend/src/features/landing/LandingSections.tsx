@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { ContactForm } from './ContactForm'
 import {
   CATEGORY_LABELS,
+  LEVEL_LABELS,
+  LEVEL_MARKS,
   PROJECT_CATEGORY_LABELS,
   SOCIAL_LABELS,
 } from './labels'
@@ -13,8 +15,10 @@ import type {
   SocialLink,
   Technology,
   TechnologyCategory,
+  TechnologyLevel,
 } from './landingApi'
 import { SocialIcon } from './SocialIcon'
+import { type LogoLookup, useTechnologyLogos } from './useTechnologyLogos'
 import { initials, SECTION_IDS } from './sections'
 import { MAX_SEARCH_LENGTH, useProjectSearch } from './useProjectSearch'
 
@@ -258,6 +262,7 @@ export function TechnologiesSection({
       items: technologies.filter((tech) => tech.category === category),
     }))
     .filter((group) => group.items.length > 0)
+  const logos = useTechnologyLogos()
 
   return (
     <Section
@@ -270,17 +275,20 @@ export function TechnologiesSection({
           Pronto verás aquí las tecnologías con las que trabajo.
         </p>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="space-y-10">
           {groups.map((group) => (
-            <div key={group.category} className="surface p-5">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent-300">
+            <div key={group.category}>
+              <h3 className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-widest text-accent-300 uppercase">
                 {CATEGORY_LABELS[group.category]}
+                <span aria-hidden="true" className="h-px flex-1 bg-line" />
               </h3>
-              <ul className="flex flex-wrap gap-2">
+              <ul className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {group.items.map((tech) => (
-                  <li key={tech.name} className="chip px-3 py-1 text-sm">
-                    {tech.name}
-                  </li>
+                  <TechnologyCard
+                    key={tech.id}
+                    technology={tech}
+                    logos={logos}
+                  />
                 ))}
               </ul>
             </div>
@@ -288,6 +296,64 @@ export function TechnologiesSection({
         </div>
       )}
     </Section>
+  )
+}
+
+/**
+ * A technology with its logo (or its initial) and its level (HU036). The tile stays empty while the
+ * logos load, so a card never flashes its initial before its logo.
+ */
+function TechnologyCard({
+  technology,
+  logos,
+}: {
+  technology: Technology
+  logos: LogoLookup | null
+}) {
+  const logo = logos ? logos(technology.name) : null
+  return (
+    <li className="surface surface-interactive flex items-center gap-4 p-4">
+      <span
+        aria-hidden="true"
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-night-800 text-accent-300"
+      >
+        {logo && (
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor">
+            <path d={logo} />
+          </svg>
+        )}
+        {logos && !logo && (
+          <span className="text-lg font-bold">
+            {technology.name.trim().charAt(0).toUpperCase()}
+          </span>
+        )}
+      </span>
+      <div className="min-w-0">
+        <p className="truncate font-semibold text-ink-50">{technology.name}</p>
+        {technology.level && <LevelMeter level={technology.level} />}
+      </div>
+    </li>
+  )
+}
+
+/** Three marks filled up to the level, followed by its name. */
+function LevelMeter({ level }: { level: TechnologyLevel }) {
+  return (
+    <p className="mt-1 flex items-center gap-2 text-xs text-ink-300">
+      <span aria-hidden="true" className="flex gap-1">
+        {[1, 2, 3].map((mark) => (
+          <span
+            key={mark}
+            className={`h-1.5 w-4 rounded-full ${
+              mark <= LEVEL_MARKS[level]
+                ? 'bg-accent-400 shadow-glow'
+                : 'bg-line-strong'
+            }`}
+          />
+        ))}
+      </span>
+      {LEVEL_LABELS[level]}
+    </p>
   )
 }
 

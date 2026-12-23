@@ -29,10 +29,14 @@ export interface Profile {
   cvUrl?: string | null
 }
 
+/** How well the owner masters a technology (HU036). */
+export type TechnologyLevel = 'BASIC' | 'INTERMEDIATE' | 'ADVANCED'
+
 export interface Technology {
   id: number
   name: string
   category: TechnologyCategory
+  level: TechnologyLevel | null
 }
 
 /** A published project as the landing page lists it (HU002). */
