@@ -5,7 +5,8 @@ import java.util.Objects;
 
 /**
  * Public profile of the portfolio owner. The summary, the photo, the location and the CV are optional;
- * {@code available} shows the availability badge (HU035).
+ * {@code available} shows the availability badge (HU035). The year the career started is optional too:
+ * the years of experience are calculated from it (HU034).
  */
 public record Profile(
         String fullName,
@@ -17,7 +18,8 @@ public record Profile(
         String location,
         List<SocialLink> socialLinks,
         boolean available,
-        String cvUrl
+        String cvUrl,
+        Integer careerStartYear
 ) {
 
     public Profile {

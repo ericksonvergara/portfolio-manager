@@ -54,7 +54,11 @@ export function HomePage() {
     <div className="site-backdrop min-h-screen">
       <LandingHeader brand={owner} />
       <main id="contenido">
-        <HeroSection profile={profile} />
+        <HeroSection
+          profile={profile}
+          projectCount={projects.length}
+          technologyCount={technologies.length}
+        />
         {profile && <AboutSection profile={profile} />}
         <TechnologiesSection technologies={technologies} />
         <PortfolioSection projects={projects} />

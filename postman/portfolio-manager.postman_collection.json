@@ -2414,7 +2414,7 @@
           }
         },
         {
-          "name": "06 · Guardar nombre, resumen, disponibilidad, correo y redes → 200",
+          "name": "06 · Guardar nombre, resumen, disponibilidad, año de inicio, correo y redes → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -2440,6 +2440,7 @@
                   "  pm.expect(profile.email).to.eql(pm.collectionVariables.get('profileTestEmail'));",
                   "  pm.expect(profile.summary).to.eql('Resumen de prueba de Postman.');",
                   "  pm.expect(profile.available).to.be.true;",
+                  "  pm.expect(profile.careerStartYear, 'año de inicio (HU034)').to.eql(2018);",
                   "  pm.expect(profile.location).to.be.null;",
                   "  pm.expect(profile.socialLinks.map((l) => l.platform)).to.eql(['WEBSITE', 'GITHUB']);",
                   "});"
@@ -2453,14 +2454,14 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"{{profileTestName}}\",\n  \"headline\": \"Perfil de prueba de Postman\",\n  \"summary\": \"  Resumen de prueba de Postman.  \",\n  \"about\": \"Texto de prueba de la colección de Postman.\",\n  \"email\": \"{{profileTestEmail}}\",\n  \"location\": \"\",\n  \"socialLinks\": [\n    { \"platform\": \"WEBSITE\", \"url\": \"https://example.com/postman\" },\n    { \"platform\": \"GITHUB\", \"url\": \"https://github.com/postman\" }\n  ],\n  \"available\": true\n}",
+              "raw": "{\n  \"fullName\": \"{{profileTestName}}\",\n  \"headline\": \"Perfil de prueba de Postman\",\n  \"summary\": \"  Resumen de prueba de Postman.  \",\n  \"about\": \"Texto de prueba de la colección de Postman.\",\n  \"email\": \"{{profileTestEmail}}\",\n  \"location\": \"\",\n  \"socialLinks\": [\n    { \"platform\": \"WEBSITE\", \"url\": \"https://example.com/postman\" },\n    { \"platform\": \"GITHUB\", \"url\": \"https://github.com/postman\" }\n  ],\n  \"available\": true,\n  \"careerStartYear\": 2018\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/api/admin/profile"
           }
         },
         {
-          "name": "07 · La landing muestra el perfil editado (con el resumen y la disponibilidad)",
+          "name": "07 · La landing muestra el perfil editado (con el resumen, la disponibilidad y el año de inicio)",
           "event": [
             {
               "listen": "prerequest",
@@ -2486,6 +2487,7 @@
                   "  pm.expect(profile.email).to.eql(pm.collectionVariables.get('profileTestEmail'));",
                   "  pm.expect(profile.summary).to.eql('Resumen de prueba de Postman.');",
                   "  pm.expect(profile.available, 'disponibilidad (HU035)').to.be.true;",
+                  "  pm.expect(profile.careerStartYear, 'año de inicio (HU034)').to.eql(2018);",
                   "});"
                 ]
               }

@@ -62,6 +62,7 @@ class AdminProfileControllerTest {
               "email": "contacto@example.com",
               "location": "Colombia",
               "available": true,
+              "careerStartYear": 2019,
               "socialLinks": [
                 { "platform": "GITHUB", "url": "https://github.com/ericksonvergara" },
                 { "platform": "WEBSITE", "url": " https://example.com " }
@@ -74,7 +75,8 @@ class AdminProfileControllerTest {
             "contacto@example.com", "Colombia",
             List.of(new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara")),
             true,
-            null
+            null,
+            2019
     );
 
     @Autowired
@@ -137,6 +139,7 @@ class AdminProfileControllerTest {
                 draft.fullName().equals("Erickson Vergara")
                         && draft.summary().equals("Resumen.")
                         && draft.available()
+                        && draft.careerStartYear() == 2019
                         && draft.socialLinks().equals(List.of(
                                 new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara"),
                                 new SocialLink(SocialPlatform.WEBSITE, "https://example.com"))))))
@@ -148,7 +151,8 @@ class AdminProfileControllerTest {
                         .content(VALID_BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Erickson Vergara"))
-                .andExpect(jsonPath("$.summary").value("Resumen."));
+                .andExpect(jsonPath("$.summary").value("Resumen."))
+                .andExpect(jsonPath("$.careerStartYear").value(2019));
     }
 
     @Test
@@ -164,6 +168,12 @@ class AdminProfileControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_BODY.replace("\"GITHUB\"", "\"MYSPACE\"")))
                 .andExpect(status().isBadRequest());
+        mockMvc.perform(put("/api/admin/profile")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY.replace("2019", "1949")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("careerStartYear: must be greater than or equal to 1950"));
         verifyNoInteractions(updateProfileUseCase);
 
         // The domain has the last word, for the rules the annotations cannot express.
@@ -250,7 +260,8 @@ class AdminProfileControllerTest {
 
     private static Profile withCv(String cvUrl) {
         return new Profile(PROFILE.fullName(), PROFILE.headline(), PROFILE.summary(), PROFILE.about(),
-                PROFILE.photoUrl(), PROFILE.email(), PROFILE.location(), PROFILE.socialLinks(), PROFILE.available(), cvUrl);
+                PROFILE.photoUrl(), PROFILE.email(), PROFILE.location(), PROFILE.socialLinks(), PROFILE.available(), cvUrl,
+                PROFILE.careerStartYear());
     }
 
     private String bearer(String role) {

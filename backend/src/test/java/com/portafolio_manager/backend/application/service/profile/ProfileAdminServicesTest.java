@@ -35,7 +35,7 @@ class ProfileAdminServicesTest {
 
     @Test
     void shouldSaveTheDraft() {
-        ProfileDraft draft = new ProfileDraft("Erickson", "Titular", null, "Presentación", "contacto@example.com", null, List.of(), false);
+        ProfileDraft draft = new ProfileDraft("Erickson", "Titular", null, "Presentación", "contacto@example.com", null, List.of(), false, null);
         when(profileRepository.save(draft)).thenReturn(profile(null));
 
         assertThat(new UpdateProfileService(profileRepository).execute(draft)).isEqualTo(profile(null));
@@ -108,6 +108,6 @@ class ProfileAdminServicesTest {
     }
 
     private static Profile profile(String photoUrl) {
-        return new Profile("Erickson", "Titular", null, "Presentación", photoUrl, "contacto@example.com", null, List.of(), false, null);
+        return new Profile("Erickson", "Titular", null, "Presentación", photoUrl, "contacto@example.com", null, List.of(), false, null, null);
     }
 }

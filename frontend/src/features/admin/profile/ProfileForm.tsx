@@ -8,6 +8,7 @@ import {
   ProfileFormError,
   type ProfileFormValues,
   toProfileInput,
+  validateCareerStartYear,
 } from './profileFormModel'
 
 const INPUT_CLASS =
@@ -185,6 +186,25 @@ export function ProfileForm({ defaultValues, onSubmit }: ProfileFormProps) {
             })}
           />
           {fieldError('location')}
+        </div>
+        <div>
+          {label('careerStartYear', 'Año de inicio de tu carrera', true)}
+          <input
+            id="careerStartYear"
+            inputMode="numeric"
+            maxLength={4}
+            placeholder="2019"
+            className={INPUT_CLASS}
+            {...a11y('careerStartYear')}
+            {...register('careerStartYear', {
+              validate: (value) => validateCareerStartYear(value),
+            })}
+          />
+          <p className="mt-1 text-xs text-slate-500">
+            Con él se calculan los años de experiencia que muestra la
+            presentación.
+          </p>
+          {fieldError('careerStartYear')}
         </div>
       </div>
 

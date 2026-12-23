@@ -7,6 +7,7 @@ import {
   fromProfile,
   toProfileFormError,
   toProfileInput,
+  validateCareerStartYear,
 } from './profileFormModel'
 
 const PROFILE: Profile = {
@@ -23,6 +24,7 @@ const PROFILE: Profile = {
   ],
   available: true,
   cvUrl: '/uploads/cv.pdf',
+  careerStartYear: 2019,
 }
 
 function httpError(status: number, message: string) {
@@ -45,6 +47,7 @@ describe('profileFormModel', () => {
     expect(values.summary).toBe('')
     expect(values.links.GITHUB).toBe('https://github.com/ericksonvergara')
     expect(values.links.LINKEDIN).toBe('')
+    expect(values.careerStartYear).toBe('2019')
 
     expect(toProfileInput(values)).toEqual({
       fullName: 'Erickson Vergara',
@@ -58,7 +61,22 @@ describe('profileFormModel', () => {
         { platform: 'WEBSITE', url: 'https://example.com' },
       ],
       available: true,
+      careerStartYear: 2019,
     })
+    expect(
+      toProfileInput({ ...values, careerStartYear: '  ' }).careerStartYear,
+    ).toBeNull()
+  })
+
+  it('accepts an empty career start year or one from 1950 until the current year (HU034)', () => {
+    expect(validateCareerStartYear('', 2026)).toBe(true)
+    expect(validateCareerStartYear('1950', 2026)).toBe(true)
+    expect(validateCareerStartYear(' 2026 ', 2026)).toBe(true)
+    for (const invalid of ['1949', '2027', '19a9', '201', '2019.5']) {
+      expect(validateCareerStartYear(invalid, 2026)).toBe(
+        'Ingresa un año entre 1950 y 2026.',
+      )
+    }
   })
 
   it('trims the values and leaves out the empty links', () => {
@@ -109,6 +127,14 @@ describe('profileFormModel', () => {
         httpError(400, 'GITHUB link must be a valid http or https URL'),
       ).field,
     ).toBe('links.GITHUB')
+    expect(
+      toProfileFormError(
+        httpError(
+          400,
+          'careerStartYear: must be greater than or equal to 1950',
+        ),
+      ).field,
+    ).toBe('careerStartYear')
     expect(toProfileFormError(new Error('network')).message).toBe(
       'No se pudo guardar el perfil. Inténtalo de nuevo.',
     )

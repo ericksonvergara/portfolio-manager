@@ -54,6 +54,7 @@ const PROFILE: Profile = {
   ],
   available: false,
   cvUrl: null,
+  careerStartYear: null,
 }
 
 function httpError(status: number, message?: string) {
@@ -126,6 +127,18 @@ describe('ProfilePage', () => {
         name: 'Disponible para nuevos proyectos',
       }),
     )
+    const year = screen.getByLabelText('Año de inicio de tu carrera (opcional)')
+    await user.type(year, '1949')
+    await user.click(screen.getByRole('button', { name: 'Guardar perfil' }))
+    expect(
+      await screen.findByText(
+        `Ingresa un año entre 1950 y ${new Date().getFullYear()}.`,
+      ),
+    ).toBeInTheDocument()
+    expect(api.saved).toEqual([])
+
+    await user.clear(year)
+    await user.type(year, '2019')
     await user.click(screen.getByRole('button', { name: 'Guardar perfil' }))
 
     expect(await screen.findByText('Perfil guardado.')).toBeInTheDocument()
@@ -141,6 +154,7 @@ describe('ProfilePage', () => {
           { platform: 'LINKEDIN', url: 'https://linkedin.com/in/erickson' },
         ],
         available: true,
+        careerStartYear: 2019,
       },
     ])
   })
