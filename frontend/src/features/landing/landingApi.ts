@@ -18,17 +18,29 @@ export interface SocialLink {
 export interface Profile {
   fullName: string
   headline: string
+  /** Short text for the landing presentation (HU033); null when not set. */
+  summary: string | null
   about: string
   photoUrl: string | null
   email: string
   location: string | null
   socialLinks: SocialLink[]
+  /** Shows the "Disponible para nuevos proyectos" badge in the presentation (HU035). */
+  available: boolean
+  /** The downloadable CV (HU035); the button is shown only when it is published. */
+  cvUrl: string | null
+  /** The year the career started (HU034): the years of experience are calculated from it. */
+  careerStartYear: number | null
 }
+
+/** How well the owner masters a technology (HU036). */
+export type TechnologyLevel = 'BASIC' | 'INTERMEDIATE' | 'ADVANCED'
 
 export interface Technology {
   id: number
   name: string
   category: TechnologyCategory
+  level: TechnologyLevel | null
 }
 
 /** A published project as the landing page lists it (HU002). */

@@ -3,6 +3,7 @@ import type {
   ProjectStatus,
   SocialPlatform,
   TechnologyCategory,
+  TechnologyLevel,
 } from './landingApi'
 
 export const STATUS_LABELS: Record<ProjectStatus, string> = {
@@ -28,6 +29,19 @@ export const CATEGORY_LABELS: Record<TechnologyCategory, string> = {
   MOBILE: 'Móvil',
   AI: 'Inteligencia artificial',
   TOOLS: 'Herramientas',
+}
+
+/** The levels from lowest to highest, with how many of the three marks each one fills (HU036). */
+export const LEVEL_LABELS: Record<TechnologyLevel, string> = {
+  BASIC: 'Básico',
+  INTERMEDIATE: 'Intermedio',
+  ADVANCED: 'Avanzado',
+}
+
+export const LEVEL_MARKS: Record<TechnologyLevel, number> = {
+  BASIC: 1,
+  INTERMEDIATE: 2,
+  ADVANCED: 3,
 }
 
 /** The project filters in the order they are shown (HU005). */

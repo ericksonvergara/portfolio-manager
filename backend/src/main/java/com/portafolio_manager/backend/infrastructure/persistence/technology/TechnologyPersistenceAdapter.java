@@ -30,7 +30,7 @@ class TechnologyPersistenceAdapter implements TechnologyRepositoryPort {
     @Transactional(readOnly = true)
     public List<Technology> findAllInDisplayOrder() {
         return technologyRepository.findAllByOrderByDisplayOrderAscNameAsc().stream()
-                .map(entity -> new Technology(entity.getId(), entity.getName(), entity.getCategory()))
+                .map(entity -> new Technology(entity.getId(), entity.getName(), entity.getCategory(), entity.getLevel()))
                 .toList();
     }
 
@@ -111,6 +111,12 @@ class TechnologyPersistenceAdapter implements TechnologyRepositoryPort {
 
     private static AdminTechnology toAdmin(TechnologyJpaEntity entity, long projectCount) {
         return new AdminTechnology(
-                entity.getId(), entity.getName(), entity.getCategory(), entity.getDisplayOrder(), projectCount);
+                entity.getId(),
+                entity.getName(),
+                entity.getCategory(),
+                entity.getLevel(),
+                entity.getDisplayOrder(),
+                projectCount
+        );
     }
 }

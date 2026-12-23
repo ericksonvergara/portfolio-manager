@@ -7,6 +7,8 @@ import com.portafolio_manager.backend.domain.auth.InvalidRefreshTokenException;
 import com.portafolio_manager.backend.domain.contact.ContactMessageNotFoundException;
 import com.portafolio_manager.backend.domain.contact.InvalidContactMessageException;
 import com.portafolio_manager.backend.domain.contact.TooManyContactMessagesException;
+import com.portafolio_manager.backend.domain.document.DocumentTooLargeException;
+import com.portafolio_manager.backend.domain.document.InvalidDocumentException;
 import com.portafolio_manager.backend.domain.image.ImageTooLargeException;
 import com.portafolio_manager.backend.domain.image.InvalidImageException;
 import com.portafolio_manager.backend.domain.profile.InvalidProfileException;
@@ -62,7 +64,7 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.TOO_MANY_REQUESTS, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(ImageTooLargeException.class)
+    @ExceptionHandler({ImageTooLargeException.class, DocumentTooLargeException.class})
     ResponseEntity<ApiErrorResponse> handleTooLarge(RuntimeException exception, HttpServletRequest request) {
         return error(HttpStatus.CONTENT_TOO_LARGE, exception.getMessage(), request);
     }
@@ -81,6 +83,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             InvalidProjectException.class,
             InvalidImageException.class,
+            InvalidDocumentException.class,
             InvalidTechnologyException.class,
             InvalidProfileException.class,
             InvalidContactMessageException.class,

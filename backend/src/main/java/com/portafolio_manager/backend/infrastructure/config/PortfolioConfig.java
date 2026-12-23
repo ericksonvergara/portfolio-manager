@@ -8,7 +8,9 @@ import com.portafolio_manager.backend.application.port.in.contact.MarkContactMes
 import com.portafolio_manager.backend.application.port.in.contact.SendContactMessageUseCase;
 import com.portafolio_manager.backend.application.port.in.dashboard.GetDashboardUseCase;
 import com.portafolio_manager.backend.application.port.in.profile.GetPublicProfileUseCase;
+import com.portafolio_manager.backend.application.port.in.profile.RemoveProfileCvUseCase;
 import com.portafolio_manager.backend.application.port.in.profile.RemoveProfilePhotoUseCase;
+import com.portafolio_manager.backend.application.port.in.profile.SetProfileCvUseCase;
 import com.portafolio_manager.backend.application.port.in.profile.SetProfilePhotoUseCase;
 import com.portafolio_manager.backend.application.port.in.profile.UpdateProfileUseCase;
 import com.portafolio_manager.backend.application.port.in.project.AddGalleryImageUseCase;
@@ -34,6 +36,7 @@ import com.portafolio_manager.backend.application.port.out.contact.ContactMessag
 import com.portafolio_manager.backend.application.port.out.contact.ContactNotifierPort;
 import com.portafolio_manager.backend.application.port.out.contact.ContactRateLimiterPort;
 import com.portafolio_manager.backend.application.port.out.dashboard.DashboardRepositoryPort;
+import com.portafolio_manager.backend.application.port.out.document.DocumentStoragePort;
 import com.portafolio_manager.backend.application.port.out.image.ImageStoragePort;
 import com.portafolio_manager.backend.application.port.out.profile.ProfileRepositoryPort;
 import com.portafolio_manager.backend.application.port.out.project.ProjectRepositoryPort;
@@ -51,7 +54,9 @@ import com.portafolio_manager.backend.application.service.contact.MarkContactMes
 import com.portafolio_manager.backend.application.service.contact.SendContactMessageService;
 import com.portafolio_manager.backend.application.service.dashboard.GetDashboardService;
 import com.portafolio_manager.backend.application.service.profile.GetPublicProfileService;
+import com.portafolio_manager.backend.application.service.profile.RemoveProfileCvService;
 import com.portafolio_manager.backend.application.service.profile.RemoveProfilePhotoService;
+import com.portafolio_manager.backend.application.service.profile.SetProfileCvService;
 import com.portafolio_manager.backend.application.service.profile.SetProfilePhotoService;
 import com.portafolio_manager.backend.application.service.profile.UpdateProfileService;
 import com.portafolio_manager.backend.application.service.project.AddGalleryImageService;
@@ -103,6 +108,23 @@ public class PortfolioConfig {
             UploadProperties uploads
     ) {
         return new SetProfilePhotoService(profileRepository, imageStorage, uploads.maxSize().toBytes());
+    }
+
+    @Bean
+    SetProfileCvUseCase setProfileCvUseCase(
+            ProfileRepositoryPort profileRepository,
+            DocumentStoragePort documentStorage,
+            UploadProperties uploads
+    ) {
+        return new SetProfileCvService(profileRepository, documentStorage, uploads.maxSize().toBytes());
+    }
+
+    @Bean
+    RemoveProfileCvUseCase removeProfileCvUseCase(
+            ProfileRepositoryPort profileRepository,
+            DocumentStoragePort documentStorage
+    ) {
+        return new RemoveProfileCvService(profileRepository, documentStorage);
     }
 
     @Bean

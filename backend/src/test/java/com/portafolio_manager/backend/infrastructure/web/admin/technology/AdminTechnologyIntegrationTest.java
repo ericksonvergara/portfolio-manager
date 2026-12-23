@@ -56,15 +56,18 @@ class AdminTechnologyIntegrationTest extends AbstractPostgresIntegrationTest {
 
         mockMvc.perform(put("/api/admin/technologies/" + react).header(HttpHeaders.AUTHORIZATION, admin())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\": \"React 19\", \"category\": \"FRONTEND\", \"displayOrder\": 3}"))
+                        .content("{\"name\": \"React 19\", \"category\": \"FRONTEND\", \"level\": \"ADVANCED\", \"displayOrder\": 3}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("React 19"));
+                .andExpect(jsonPath("$.name").value("React 19"))
+                .andExpect(jsonPath("$.level").value("ADVANCED"));
 
         mockMvc.perform(get("/api/admin/technologies").header(HttpHeaders.AUTHORIZATION, admin()))
                 .andExpect(jsonPath("$[*].name").value(contains("Java", "React 19")))
                 .andExpect(jsonPath("$[0].projectCount").value(0));
         // The public catalog of the landing page is the same one.
-        mockMvc.perform(get("/api/public/technologies")).andExpect(jsonPath("$[*].name").value(contains("Java", "React 19")));
+        mockMvc.perform(get("/api/public/technologies"))
+                .andExpect(jsonPath("$[*].name").value(contains("Java", "React 19")))
+                .andExpect(jsonPath("$[1].level").value("ADVANCED"));
 
         remove(java).andExpect(status().isNoContent());
         remove(java).andExpect(status().isNotFound());

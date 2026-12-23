@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { MemoryRouter } from 'react-router-dom'
@@ -66,6 +66,7 @@ const PROJECTS: ProjectCard[] = [
 const PROFILE: Profile = {
   fullName: 'Erickson Vergara',
   headline: 'Desarrollador Full Stack',
+  summary: 'Creo aplicaciones web rápidas y seguras.',
   about: 'Construyo aplicaciones web de extremo a extremo.',
   photoUrl: '/demo/profile.svg',
   email: 'contacto@example.com',
@@ -74,12 +75,15 @@ const PROFILE: Profile = {
     { platform: 'GITHUB', url: 'https://github.com/ericksonvergara' },
     { platform: 'LINKEDIN', url: 'https://www.linkedin.com/in/example' },
   ],
+  available: false,
+  cvUrl: null,
+  careerStartYear: null,
 }
 
 const TECHNOLOGIES: Technology[] = [
-  { id: 1, name: 'Java', category: 'BACKEND' },
-  { id: 2, name: 'React', category: 'FRONTEND' },
-  { id: 3, name: 'Spring Boot', category: 'BACKEND' },
+  { id: 1, name: 'Java', category: 'BACKEND', level: 'ADVANCED' },
+  { id: 2, name: 'React', category: 'FRONTEND', level: 'INTERMEDIATE' },
+  { id: 3, name: 'Spring Boot', category: 'BACKEND', level: null },
 ]
 
 function httpError(status: number) {
@@ -152,6 +156,36 @@ describe('HomePage projects (HU002)', () => {
     expect(repository).toHaveAttribute('target', '_blank')
   })
 
+  it('opens the published project from an external link icon (HU037)', async () => {
+    renderHome()
+
+    const portfolio = await screen.findByRole('region', { name: 'Portafolio' })
+    const site = within(portfolio).getByRole('link', {
+      name: 'Abrir Portfolio Manager publicado (pestaña nueva)',
+    })
+    expect(site).toHaveAttribute('href', 'https://example.com')
+    expect(site).toHaveAttribute('target', '_blank')
+    expect(site).toHaveAttribute('rel', 'noopener noreferrer')
+    // Agenda de Citas is not published anywhere yet.
+    expect(
+      within(portfolio).queryByRole('link', {
+        name: 'Abrir Agenda de Citas publicado (pestaña nueva)',
+      }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('keeps the featured projects first, with their badge (HU037)', async () => {
+    renderHome()
+
+    const portfolio = await screen.findByRole('region', { name: 'Portafolio' })
+    const cards = within(portfolio).getAllByRole('article')
+    expect(
+      cards.map((card) => within(card).getByRole('heading').textContent),
+    ).toEqual(['Portfolio Manager', 'Agenda de Citas'])
+    expect(within(cards[0]).getByText('Destacado')).toBeInTheDocument()
+    expect(within(cards[1]).queryByText('Destacado')).not.toBeInTheDocument()
+  })
+
   it('hides the repository button when the project has none', async () => {
     renderHome()
 
@@ -190,7 +224,7 @@ describe('HomePage (HU001)', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Erickson Vergara',
+        name: 'Hola, soy Erickson Vergara',
       }),
     ).toBeInTheDocument()
     expect(screen.getByText('Desarrollador Full Stack')).toBeInTheDocument()
@@ -213,7 +247,7 @@ describe('HomePage (HU001)', () => {
       within(backend)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['Java', 'Spring Boot'])
+    ).toEqual(['JavaAvanzado', 'Spring Boot'])
     expect(within(section).getByText('React')).toBeInTheDocument()
     expect(
       within(section).queryByRole('heading', { name: 'Móvil' }),
@@ -248,6 +282,25 @@ describe('HomePage (HU001)', () => {
     ).toEqual(['#sobre-mi', '#tecnologias', '#portafolio', '#contacto'])
   })
 
+  it('invites to get in touch before the footer and leads to the contact form (HU038)', async () => {
+    const user = userEvent.setup()
+    renderHome()
+
+    const cta = await screen.findByRole('region', {
+      name: 'Construyamos algo increíble juntos',
+    })
+    // The banner is the last block of the page, right before the footer.
+    expect(cta.nextElementSibling).toBeNull()
+    expect(cta.parentElement?.nextElementSibling).toBe(
+      screen.getByRole('contentinfo'),
+    )
+    const button = within(cta).getByRole('link', { name: 'Ponte en contacto' })
+    expect(button).toHaveAttribute('href', '#contacto')
+
+    await user.click(button)
+    await waitFor(() => expect(screen.getByLabelText(/^Nombre/)).toHaveFocus())
+  })
+
   it('shows a placeholder while the profile is not set up', async () => {
     landingApi.profile = () => Promise.reject(httpError(404))
     renderHome()
@@ -259,6 +312,9 @@ describe('HomePage (HU001)', () => {
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('region', { name: 'Contacto' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: 'Ponte en contacto' }),
     ).not.toBeInTheDocument()
     expect(
       screen.getByRole('region', { name: 'Tecnologías' }),
@@ -282,7 +338,7 @@ describe('HomePage (HU001)', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Erickson Vergara',
+        name: 'Hola, soy Erickson Vergara',
       }),
     ).toBeInTheDocument()
   })

@@ -2,6 +2,7 @@ package com.portafolio_manager.backend.infrastructure.persistence.technology;
 
 import com.portafolio_manager.backend.domain.technology.TechnologyCategory;
 import com.portafolio_manager.backend.domain.technology.TechnologyDraft;
+import com.portafolio_manager.backend.domain.technology.TechnologyLevel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -31,6 +32,10 @@ public class TechnologyJpaEntity {
     @Column(nullable = false, length = 20)
     private TechnologyCategory category;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private TechnologyLevel level;
+
     @Column(name = "display_order", nullable = false)
     private int displayOrder;
 
@@ -49,6 +54,7 @@ public class TechnologyJpaEntity {
     void apply(TechnologyDraft draft) {
         name = draft.name();
         category = draft.category();
+        level = draft.level();
         displayOrder = draft.displayOrder();
         updatedAt = Instant.now();
     }
@@ -63,6 +69,10 @@ public class TechnologyJpaEntity {
 
     public TechnologyCategory getCategory() {
         return category;
+    }
+
+    public TechnologyLevel getLevel() {
+        return level;
     }
 
     public int getDisplayOrder() {

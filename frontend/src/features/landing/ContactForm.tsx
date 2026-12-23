@@ -4,8 +4,7 @@ import { useForm } from 'react-hook-form'
 import { EMAIL_PATTERN } from '../../services/validation'
 import { sendContactMessage, type ContactInput } from './landingApi'
 
-const INPUT_CLASS =
-  'w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white outline-none placeholder:text-slate-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/40 aria-[invalid=true]:border-red-500'
+const INPUT_CLASS = 'field'
 
 type Field = 'name' | 'email' | 'message'
 
@@ -55,14 +54,14 @@ export function ContactForm() {
     return (
       <div
         role="status"
-        className="rounded-2xl border border-emerald-800 bg-emerald-950/60 p-5 text-emerald-200"
+        className="rounded-2xl border border-emerald-700/70 bg-emerald-950/60 p-5 text-emerald-200"
       >
         <p className="font-semibold">¡Gracias! Tu mensaje fue enviado.</p>
         <p className="mt-1 text-sm">Te responderé lo antes posible.</p>
         <button
           type="button"
           onClick={() => setSent(false)}
-          className="mt-4 rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold hover:bg-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="focus-ring mt-4 rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold hover:bg-emerald-900"
         >
           Enviar otro mensaje
         </button>
@@ -98,7 +97,7 @@ export function ContactForm() {
       {errors.root && (
         <p
           role="alert"
-          className="rounded-lg border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300"
+          className="rounded-xl border border-red-800 bg-red-950/70 px-3 py-2 text-sm text-red-300"
         >
           {errors.root.message}
         </p>
@@ -107,7 +106,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-name"
-            className="mb-1 block text-sm font-medium text-slate-300"
+            className="mb-1 block text-sm font-medium text-ink-200"
           >
             Nombre
           </label>
@@ -123,7 +122,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-email"
-            className="mb-1 block text-sm font-medium text-slate-300"
+            className="mb-1 block text-sm font-medium text-ink-200"
           >
             Correo
           </label>
@@ -148,7 +147,7 @@ export function ContactForm() {
       <div>
         <label
           htmlFor="contact-message"
-          className="mb-1 block text-sm font-medium text-slate-300"
+          className="mb-1 block text-sm font-medium text-ink-200"
         >
           Mensaje
         </label>
@@ -177,7 +176,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-lg bg-sky-600 px-4 py-2 font-semibold text-white transition hover:bg-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn btn-primary px-5 py-2.5"
       >
         {isSubmitting ? 'Enviando…' : 'Enviar mensaje'}
       </button>

@@ -799,3 +799,221 @@ userStories:
       - HU021
       - HU022
     status: Backlog
+  - id: HU031
+    epic: EP010
+    title: Aplicar la nueva identidad visual
+    description: >
+      Como visitante quiero ver el portafolio con una identidad visual
+      moderna y coherente para percibir un perfil profesional y cuidado.
+    businessValue: Very High
+    priority: Critical
+    complexity: Medium
+    estimatedHours: 12
+    sprint: Sprint 9
+    milestone: Version 1.0
+    labels:
+      - user-story
+      - frontend
+      - public
+    acceptanceCriteria:
+      - Fondo azul noche, color de acento cian y tarjetas translúcidas con borde y brillo.
+      - Tipografía y espaciados comunes definidos como tokens del tema.
+      - Se aplica a la Landing Page y al detalle de proyecto.
+      - El contraste del texto cumple WCAG AA.
+      - Las animaciones se desactivan con prefers-reduced-motion.
+      - El diseño se adapta a móvil, tableta y escritorio.
+    dependencies:
+      - HU001
+      - HU003
+    status: Backlog
+
+  - id: HU032
+    epic: EP010
+    title: Rediseñar la cabecera y el pie de página
+    description: >
+      Como visitante quiero una navegación clara y siempre visible
+      para moverme entre las secciones del portafolio.
+    businessValue: High
+    priority: High
+    complexity: Low
+    estimatedHours: 8
+    sprint: Sprint 9
+    milestone: Version 1.0
+    labels:
+      - user-story
+      - frontend
+      - public
+    acceptanceCriteria:
+      - La navegación resalta la sección visible.
+      - El botón Hablemos lleva a la sección de contacto.
+      - En móvil la navegación se muestra en un menú desplegable accesible.
+      - El pie de página tiene enlaces a las secciones y un botón Volver arriba.
+    dependencies:
+      - HU031
+    status: Backlog
+
+  - id: HU033
+    epic: EP010
+    title: Rediseñar la presentación
+    description: >
+      Como visitante quiero una presentación impactante al entrar al sitio
+      para saber de inmediato quién es el desarrollador y qué hace.
+    businessValue: Very High
+    priority: Critical
+    complexity: Medium
+    estimatedHours: 10
+    sprint: Sprint 9
+    milestone: Version 1.0
+    labels:
+      - user-story
+      - frontend
+      - public
+    acceptanceCriteria:
+      - Saludo Hola, soy con el nombre en el color de acento y un cursor animado.
+      - Se muestran el titular profesional y un resumen.
+      - Botones Ver mis proyectos y Descargar CV (este solo si hay un CV publicado).
+      - Las redes sociales se muestran como botones con ícono.
+      - La fotografía del perfil se muestra con un halo de luz sobre un fondo decorativo.
+      - Un indicador invita a desplazarse hacia el contenido.
+    dependencies:
+      - HU031
+    status: Backlog
+
+  - id: HU034
+    epic: EP010
+    title: Mostrar indicadores profesionales
+    description: >
+      Como visitante quiero ver indicadores de la trayectoria del desarrollador
+      para valorar su experiencia de un vistazo.
+    businessValue: Medium
+    priority: Medium
+    complexity: Medium
+    estimatedHours: 8
+    sprint: Sprint 9
+    milestone: Version 1.0
+    labels:
+      - user-story
+      - backend
+      - frontend
+      - profile
+    acceptanceCriteria:
+      - El administrador registra en el perfil el año de inicio de su carrera.
+      - Los años de experiencia se calculan a partir de ese año.
+      - El número de proyectos publicados se calcula automáticamente.
+      - El número de tecnologías del catálogo se calcula automáticamente.
+      - Un indicador sin datos no se muestra.
+    dependencies:
+      - HU023
+      - HU031
+    status: Backlog
+
+  - id: HU035
+    epic: EP010
+    title: Publicar disponibilidad y CV descargable
+    description: >
+      Como administrador quiero indicar mi disponibilidad y publicar mi CV
+      para que los visitantes puedan contactarme y conocer mi trayectoria completa.
+    businessValue: High
+    priority: High
+    complexity: High
+    estimatedHours: 14
+    sprint: Sprint 9
+    milestone: Version 1.0
+    labels:
+      - user-story
+      - backend
+      - frontend
+      - profile
+      - upload
+    acceptanceCriteria:
+      - El perfil tiene una opción Disponible para nuevos proyectos.
+      - Cuando está activa, la presentación muestra la etiqueta de disponibilidad.
+      - El administrador sube un CV en PDF desde el panel.
+      - Se valida el tipo real del archivo y su tamaño máximo.
+      - El CV se puede reemplazar y eliminar.
+      - Cada cambio del CV queda registrado en la auditoría.
+    dependencies:
+      - HU023
+      - HU024
+      - HU031
+    status: Backlog
+
+  - id: HU036
+    epic: EP010
+    title: Mostrar tecnologías con logo y nivel
+    description: >
+      Como visitante quiero ver las tecnologías con su logo y nivel de dominio
+      para identificar rápidamente las habilidades del desarrollador.
+    businessValue: High
+    priority: High
+    complexity: Medium
+    estimatedHours: 10
+    sprint: Sprint 9
+    milestone: Version 1.0
+    labels:
+      - user-story
+      - backend
+      - frontend
+      - catalog
+    acceptanceCriteria:
+      - Cada tecnología tiene un nivel opcional (Básico, Intermedio o Avanzado).
+      - El administrador edita el nivel desde el catálogo de tecnologías.
+      - Las tecnologías se muestran en tarjetas con su logo y su nivel.
+      - Si no hay un logo para la tecnología, se muestra su inicial.
+      - Las tarjetas se agrupan por categoría.
+    dependencies:
+      - HU021
+      - HU031
+    status: Backlog
+
+  - id: HU037
+    epic: EP010
+    title: Rediseñar las tarjetas de proyectos
+    description: >
+      Como visitante quiero ver los proyectos en tarjetas atractivas
+      para elegir cuáles explorar en detalle.
+    businessValue: High
+    priority: High
+    complexity: Low
+    estimatedHours: 8
+    sprint: Sprint 9
+    milestone: Version 1.0
+    labels:
+      - user-story
+      - frontend
+      - project
+    acceptanceCriteria:
+      - Cada tarjeta muestra la portada, la descripción corta y las tecnologías como etiquetas.
+      - Un ícono de enlace externo abre el proyecto publicado cuando existe.
+      - Los proyectos destacados aparecen primero.
+      - Se mantienen la búsqueda y el filtro de proyectos.
+    dependencies:
+      - HU002
+      - HU004
+      - HU005
+      - HU031
+    status: Backlog
+
+  - id: HU038
+    epic: EP010
+    title: Añadir una llamada a la acción de contacto
+    description: >
+      Como visitante quiero una invitación clara a contactar
+      para proponer un proyecto o una colaboración.
+    businessValue: Medium
+    priority: Medium
+    complexity: Low
+    estimatedHours: 4
+    sprint: Sprint 9
+    milestone: Version 1.0
+    labels:
+      - user-story
+      - frontend
+      - contact
+    acceptanceCriteria:
+      - Antes del pie de página se muestra el mensaje Construyamos algo increíble juntos.
+      - El botón Ponte en contacto lleva al formulario de contacto.
+    dependencies:
+      - HU006
+      - HU031
+    status: Backlog

@@ -8,6 +8,8 @@ export type AuditAction =
   | 'PROJECT_UPDATED'
   | 'PROJECT_DELETED'
   | 'PASSWORD_CHANGED'
+  | 'CV_UPLOADED'
+  | 'CV_REMOVED'
 
 /** In the order the filter offers them. */
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
@@ -17,6 +19,8 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   PROJECT_UPDATED: 'Proyecto editado',
   PROJECT_DELETED: 'Proyecto eliminado',
   PASSWORD_CHANGED: 'Contraseña cambiada',
+  CV_UPLOADED: 'CV publicado',
+  CV_REMOVED: 'CV eliminado',
 }
 
 export interface AuditEntry {

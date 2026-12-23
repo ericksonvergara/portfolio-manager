@@ -171,3 +171,27 @@ epics:
       - HU029
       - HU030
     status: Backlog
+  - id: EP010
+    name: Visual Redesign
+    description: >
+      New visual identity of the public portfolio: navigation, presentation,
+      professional indicators, CV, skills and project cards.
+    businessValue: Very High
+    priority: High
+    complexity: High
+    milestone: Version 1.0
+    primarySprint: 9
+    labels:
+      - epic
+      - frontend
+      - public
+    userStories:
+      - HU031
+      - HU032
+      - HU033
+      - HU034
+      - HU035
+      - HU036
+      - HU037
+      - HU038
+    status: Backlog

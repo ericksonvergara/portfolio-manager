@@ -20,11 +20,15 @@ class GetPublicProfileServiceTest {
     private static final Profile PROFILE = new Profile(
             "Erickson Vergara",
             "Desarrollador Full Stack",
+            "Resumen",
             "Presentación",
             "/images/profile.jpg",
             "contacto@example.com",
             "Colombia",
-            List.of(new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara"))
+            List.of(new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara")),
+            true,
+            "/uploads/cv.pdf",
+            2019
     );
 
     private final ProfileRepositoryPort repository = mock(ProfileRepositoryPort.class);

@@ -298,6 +298,45 @@
 
 ---
 
+# Sprint 9 - Rediseño visual del portafolio
+
+### Historias de usuario
+
+* HU031
+* HU032
+* HU033
+* HU034
+* HU035
+* HU036
+* HU037
+* HU038
+
+### Actividades
+
+#### Frontend
+
+* Identidad visual: tema oscuro, acento cian y tarjetas con brillo.
+* Cabecera, presentación, tarjetas de tecnologías y de proyectos.
+* Llamada a la acción de contacto y pie de página.
+
+#### Backend y administración
+
+* Año de inicio de carrera y disponibilidad en el perfil.
+* Subida del CV en PDF.
+* Nivel de dominio de cada tecnología.
+
+#### QA
+
+* Pruebas de accesibilidad (contraste, teclado, movimiento reducido).
+* Pruebas en móvil, tableta y escritorio.
+* Pruebas de regresión de la Landing Page.
+
+**Entregable**
+
+* Portafolio con la nueva identidad visual, listo para la versión 1.0.
+
+---
+
 # Resumen de planificación
 
 | Sprint | Objetivo                       | HU | HT |
@@ -310,6 +349,7 @@
 | 6      | Contacto, búsqueda y reglas    |  6 |  0 |
 | 7      | Dashboard y analítica          |  7 |  2 |
 | 8      | Calidad, QA y despliegue       |  0 |  5 |
+| 9      | Rediseño visual                |  8 |  0 |
 
 ## Observaciones
 
