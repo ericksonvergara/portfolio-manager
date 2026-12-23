@@ -10,6 +10,7 @@ import {
   fromProfile,
   toProfileFormError,
 } from '../../features/admin/profile/profileFormModel'
+import { ProfileCv } from '../../features/admin/profile/ProfileCv'
 import { ProfilePhoto } from '../../features/admin/profile/ProfilePhoto'
 import {
   ErrorState,
@@ -20,7 +21,7 @@ import type { Profile } from '../../features/landing/landingApi'
 
 /**
  * Edits the public profile shown on the landing page (HU023): name, headline, presentation, contact
- * email, location, social links and photo. The first save creates the profile.
+ * email, location, social links, availability, photo and CV. The first save creates the profile.
  */
 export function ProfilePage() {
   const content = useAdminData(getAdminProfile)
@@ -80,6 +81,7 @@ export function ProfilePage() {
             onSubmit={save}
           />
           <ProfilePhoto profile={profile} onChange={setChanged} />
+          <ProfileCv profile={profile} onChange={setChanged} />
         </>
       )}
     </section>

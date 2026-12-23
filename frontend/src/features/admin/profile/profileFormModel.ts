@@ -18,6 +18,8 @@ export interface ProfileFormValues {
   location: string
   /** One URL per platform; an empty one means the platform is not shown. */
   links: Record<SocialPlatform, string>
+  /** "Disponible para nuevos proyectos" (HU035). */
+  available: boolean
 }
 
 const NO_LINKS = Object.fromEntries(PLATFORMS.map((p) => [p, ''])) as Record<
@@ -33,6 +35,7 @@ export const EMPTY_PROFILE: ProfileFormValues = {
   email: '',
   location: '',
   links: NO_LINKS,
+  available: false,
 }
 
 export function fromProfile(profile: Profile): ProfileFormValues {
@@ -46,6 +49,7 @@ export function fromProfile(profile: Profile): ProfileFormValues {
     email: profile.email,
     location: profile.location ?? '',
     links,
+    available: profile.available,
   }
 }
 
@@ -60,6 +64,7 @@ export function toProfileInput(values: ProfileFormValues): ProfileInput {
     socialLinks: PLATFORMS.filter((p) => values.links[p].trim() !== '').map(
       (platform) => ({ platform, url: values.links[platform].trim() }),
     ),
+    available: values.available,
   }
 }
 

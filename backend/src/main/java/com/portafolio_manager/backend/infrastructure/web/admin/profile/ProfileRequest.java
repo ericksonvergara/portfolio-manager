@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-@Schema(description = "Datos del perfil público; la fotografía se sube aparte")
+@Schema(description = "Datos del perfil público; la fotografía y el CV se suben aparte")
 record ProfileRequest(
         @Schema(example = "Erickson Vergara")
         @NotBlank @Size(max = 100) String fullName,
@@ -34,7 +34,10 @@ record ProfileRequest(
         @Size(max = 100) String location,
 
         @Schema(description = "Redes sociales en orden de aparición, una por plataforma")
-        @NotNull @Size(max = 6) List<@Valid @NotNull SocialLinkRequest> socialLinks
+        @NotNull @Size(max = 6) List<@Valid @NotNull SocialLinkRequest> socialLinks,
+
+        @Schema(description = "Disponible para nuevos proyectos; si se omite, no", example = "true", nullable = true)
+        Boolean available
 ) {
 
     ProfileDraft toDraft() {
@@ -45,7 +48,8 @@ record ProfileRequest(
                 about,
                 email,
                 location,
-                socialLinks.stream().map(link -> new SocialLink(link.platform(), link.url().strip())).toList()
+                socialLinks.stream().map(link -> new SocialLink(link.platform(), link.url().strip())).toList(),
+                Boolean.TRUE.equals(available)
         );
     }
 

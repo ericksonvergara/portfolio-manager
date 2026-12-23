@@ -13,7 +13,7 @@ import {
 const INPUT_CLASS =
   'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/40 aria-[invalid=true]:border-red-500'
 
-type TextField = Exclude<keyof ProfileFormValues, 'links'>
+type TextField = Exclude<keyof ProfileFormValues, 'links' | 'available'>
 
 interface ProfileFormProps {
   defaultValues: ProfileFormValues
@@ -235,6 +235,28 @@ export function ProfileForm({ defaultValues, onSubmit }: ProfileFormProps) {
           })}
         </div>
       </fieldset>
+
+      <div className="flex items-start gap-3 rounded-lg border border-slate-800 p-4">
+        <input
+          id="available"
+          type="checkbox"
+          aria-describedby="available-help"
+          className="mt-1 h-4 w-4 accent-sky-500"
+          {...register('available')}
+        />
+        <div>
+          <label
+            htmlFor="available"
+            className="text-sm font-medium text-slate-200"
+          >
+            Disponible para nuevos proyectos
+          </label>
+          <p id="available-help" className="mt-1 text-xs text-slate-500">
+            Muestra una etiqueta de disponibilidad en la presentación del
+            portafolio.
+          </p>
+        </div>
+      </div>
 
       <button
         type="submit"

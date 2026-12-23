@@ -13,6 +13,8 @@ vi.mock('./features/landing/landingApi', () => ({
       email: 'contacto@example.com',
       location: null,
       socialLinks: [],
+      available: false,
+      cvUrl: null,
     }),
   getTechnologies: () => Promise.resolve([]),
   getProjects: () => Promise.resolve([]),

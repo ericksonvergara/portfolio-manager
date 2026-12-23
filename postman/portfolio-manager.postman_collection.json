@@ -2320,9 +2320,11 @@
                   "  const { photoUrl, ...data } = profile;",
                   "  pm.collectionVariables.set('profileOriginal', JSON.stringify(data));",
                   "  pm.collectionVariables.set('profilePhotoFree', String(photoUrl === null));",
+                  "  pm.collectionVariables.set('profileCvFree', String(profile.cvUrl === null));",
                   "} else {",
                   "  pm.collectionVariables.set('profileOriginal', '');",
                   "  pm.collectionVariables.set('profilePhotoFree', 'false');",
+                  "  pm.collectionVariables.set('profileCvFree', 'false');",
                   "}"
                 ]
               }
@@ -2412,7 +2414,7 @@
           }
         },
         {
-          "name": "06 · Guardar nombre, resumen, correo y redes → 200",
+          "name": "06 · Guardar nombre, resumen, disponibilidad, correo y redes → 200",
           "event": [
             {
               "listen": "prerequest",
@@ -2437,6 +2439,7 @@
                   "  pm.expect(profile.fullName).to.eql(pm.collectionVariables.get('profileTestName'));",
                   "  pm.expect(profile.email).to.eql(pm.collectionVariables.get('profileTestEmail'));",
                   "  pm.expect(profile.summary).to.eql('Resumen de prueba de Postman.');",
+                  "  pm.expect(profile.available).to.be.true;",
                   "  pm.expect(profile.location).to.be.null;",
                   "  pm.expect(profile.socialLinks.map((l) => l.platform)).to.eql(['WEBSITE', 'GITHUB']);",
                   "});"
@@ -2450,14 +2453,14 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"{{profileTestName}}\",\n  \"headline\": \"Perfil de prueba de Postman\",\n  \"summary\": \"  Resumen de prueba de Postman.  \",\n  \"about\": \"Texto de prueba de la colección de Postman.\",\n  \"email\": \"{{profileTestEmail}}\",\n  \"location\": \"\",\n  \"socialLinks\": [\n    { \"platform\": \"WEBSITE\", \"url\": \"https://example.com/postman\" },\n    { \"platform\": \"GITHUB\", \"url\": \"https://github.com/postman\" }\n  ]\n}",
+              "raw": "{\n  \"fullName\": \"{{profileTestName}}\",\n  \"headline\": \"Perfil de prueba de Postman\",\n  \"summary\": \"  Resumen de prueba de Postman.  \",\n  \"about\": \"Texto de prueba de la colección de Postman.\",\n  \"email\": \"{{profileTestEmail}}\",\n  \"location\": \"\",\n  \"socialLinks\": [\n    { \"platform\": \"WEBSITE\", \"url\": \"https://example.com/postman\" },\n    { \"platform\": \"GITHUB\", \"url\": \"https://github.com/postman\" }\n  ],\n  \"available\": true\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/api/admin/profile"
           }
         },
         {
-          "name": "07 · La landing muestra el perfil editado (con el resumen, HU033)",
+          "name": "07 · La landing muestra el perfil editado (con el resumen y la disponibilidad)",
           "event": [
             {
               "listen": "prerequest",
@@ -2482,6 +2485,7 @@
                   "  pm.expect(profile.fullName).to.eql(pm.collectionVariables.get('profileTestName'));",
                   "  pm.expect(profile.email).to.eql(pm.collectionVariables.get('profileTestEmail'));",
                   "  pm.expect(profile.summary).to.eql('Resumen de prueba de Postman.');",
+                  "  pm.expect(profile.available, 'disponibilidad (HU035)').to.be.true;",
                   "});"
                 ]
               }
@@ -2628,7 +2632,234 @@
           }
         },
         {
-          "name": "12 · Restaurar los datos originales → 200",
+          "name": "12 · Subir un CV que no es un PDF → 400 (HU035)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Every write needs an existing profile to restore; skipped while there is none.",
+                  "if (!pm.collectionVariables.get('profileOriginal')) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400 Bad Request: no cambia nada', () => pm.response.to.have.status(400));",
+                  "pm.test('Se revisa el contenido real, no solo la extensión', () => pm.expect(pm.response.json().message).to.eql('The file content is not a PDF document'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/fixtures/no-es-pdf.pdf"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/admin/profile/cv"
+          }
+        },
+        {
+          "name": "13 · Subir el CV → 200",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Only when the profile has no CV: an existing CV cannot be restored through the API.",
+                  "if (pm.collectionVariables.get('profileCvFree') !== 'true') {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+                  "const cvUrl = pm.response.json().cvUrl;",
+                  "pm.test('Se guarda en /uploads/ como PDF', () => pm.expect(cvUrl).to.match(/^\\/uploads\\/.+\\.pdf$/));",
+                  "pm.collectionVariables.set('profileCvUrl', cvUrl);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/fixtures/cv.pdf"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/admin/profile/cv"
+          }
+        },
+        {
+          "name": "14 · nginx sirve el CV → 200",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Only when the profile has no CV: an existing CV cannot be restored through the API.",
+                  "if (pm.collectionVariables.get('profileCvFree') !== 'true') {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Es un PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/pdf'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{profileCvUrl}}"
+          }
+        },
+        {
+          "name": "15 · La auditoría registra el CV publicado",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Only when the profile has no CV: an existing CV cannot be restored through the API.",
+                  "if (pm.collectionVariables.get('profileCvFree') !== 'true') {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('El último CV publicado es el de prueba', () => {",
+                  "  const entry = pm.response.json().items[0];",
+                  "  pm.expect(entry.action).to.eql('CV_UPLOADED');",
+                  "  pm.expect(entry.targetType).to.eql('CV');",
+                  "  pm.expect(entry.targetName).to.eql('cv.pdf');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/audit?action=CV_UPLOADED&size=1"
+          }
+        },
+        {
+          "name": "16 · Quitar el CV → 200",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Only when the profile has no CV: an existing CV cannot be restored through the API.",
+                  "if (pm.collectionVariables.get('profileCvFree') !== 'true') {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Queda sin CV, como estaba', () => pm.expect(pm.response.json().cvUrl).to.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/profile/cv"
+          }
+        },
+        {
+          "name": "17 · Restaurar los datos originales → 200",
           "event": [
             {
               "listen": "prerequest",

@@ -1,5 +1,6 @@
 package com.portafolio_manager.backend.infrastructure.storage;
 
+import com.portafolio_manager.backend.application.port.out.document.DocumentStoragePort;
 import com.portafolio_manager.backend.application.port.out.image.ImageStoragePort;
 import com.portafolio_manager.backend.domain.image.ImageFormat;
 import org.slf4j.Logger;
@@ -20,18 +21,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Keeps the images in a local directory (a Docker volume) that nginx serves under /uploads/.
+ * Keeps the images and the documents (the CV, HU035) in a local directory (a Docker volume) that nginx
+ * serves under /uploads/.
  * Files are named with a random UUID (RN007), so names never collide and cannot be guessed.
  */
 @Component
 @EnableConfigurationProperties(UploadProperties.class)
-class LocalImageStorage implements ImageStoragePort {
+class LocalImageStorage implements ImageStoragePort, DocumentStoragePort {
 
     static final String PUBLIC_PATH = "/uploads/";
 
     private static final Logger log = LoggerFactory.getLogger(LocalImageStorage.class);
     private static final Pattern OWN_URL = Pattern.compile(
-            "^/uploads/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(?:jpg|png))$");
+            "^/uploads/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(?:jpg|png|pdf))$");
 
     private static final Set<PosixFilePermission> PUBLIC_READ = PosixFilePermissions.fromString("rw-r--r--");
 
@@ -48,7 +50,16 @@ class LocalImageStorage implements ImageStoragePort {
 
     @Override
     public String store(byte[] content, ImageFormat format) {
-        String name = UUID.randomUUID() + "." + format.extension();
+        return write(content, format.extension());
+    }
+
+    @Override
+    public String storePdf(byte[] content) {
+        return write(content, "pdf");
+    }
+
+    private String write(byte[] content, String extension) {
+        String name = UUID.randomUUID() + "." + extension;
         try {
             // Written next to its final place and then moved, so nginx never serves a half-written file.
             Path temporary = Files.createTempFile(dir, "upload-", ".tmp");
@@ -56,7 +67,7 @@ class LocalImageStorage implements ImageStoragePort {
             makeReadableByTheWebServer(temporary);
             Files.move(temporary, dir.resolve(name), StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException exception) {
-            throw new UncheckedIOException("Cannot store the image", exception);
+            throw new UncheckedIOException("Cannot store the file", exception);
         }
         return PUBLIC_PATH + name;
     }
@@ -83,7 +94,7 @@ class LocalImageStorage implements ImageStoragePort {
             Files.deleteIfExists(dir.resolve(own.group(1)));
         } catch (IOException exception) {
             // The image is no longer referenced: a leftover file is harmless, so it does not fail the request.
-            log.warn("Could not delete the image {}", url, exception);
+            log.warn("Could not delete the file {}", url, exception);
         }
     }
 }

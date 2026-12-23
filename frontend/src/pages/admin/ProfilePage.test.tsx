@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,6 +13,8 @@ const api = vi.hoisted(() => ({
   save: (): Promise<Profile> => Promise.reject(new Error('not set')),
   photos: [] as string[],
   photo: (): Promise<Profile> => Promise.reject(new Error('not set')),
+  cvs: [] as string[],
+  cv: (): Promise<Profile> => Promise.reject(new Error('not set')),
 }))
 
 vi.mock('../../features/admin/profile/adminProfileApi', () => ({
@@ -29,6 +31,14 @@ vi.mock('../../features/admin/profile/adminProfileApi', () => ({
     api.photos.push('remove')
     return api.photo()
   },
+  uploadProfileCv: (file: File) => {
+    api.cvs.push(`upload ${file.name}`)
+    return api.cv()
+  },
+  removeProfileCv: () => {
+    api.cvs.push('remove')
+    return api.cv()
+  },
 }))
 
 const PROFILE: Profile = {
@@ -42,6 +52,8 @@ const PROFILE: Profile = {
   socialLinks: [
     { platform: 'GITHUB', url: 'https://github.com/ericksonvergara' },
   ],
+  available: false,
+  cvUrl: null,
 }
 
 function httpError(status: number, message?: string) {
@@ -57,6 +69,10 @@ function httpError(status: number, message?: string) {
   )
 }
 
+function pdf(name: string) {
+  return new File(['%PDF-1.4'], name, { type: 'application/pdf' })
+}
+
 function png(name = 'foto.png') {
   return new File([new Uint8Array(10)], name, { type: 'image/png' })
 }
@@ -67,6 +83,8 @@ beforeEach(() => {
   api.save = () => Promise.reject(new Error('not set'))
   api.photos = []
   api.photo = () => Promise.reject(new Error('not set'))
+  api.cvs = []
+  api.cv = () => Promise.reject(new Error('not set'))
 })
 
 describe('ProfilePage', () => {
@@ -103,6 +121,11 @@ describe('ProfilePage', () => {
       screen.getByLabelText('LinkedIn'),
       'https://linkedin.com/in/erickson',
     )
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Disponible para nuevos proyectos',
+      }),
+    )
     await user.click(screen.getByRole('button', { name: 'Guardar perfil' }))
 
     expect(await screen.findByText('Perfil guardado.')).toBeInTheDocument()
@@ -117,6 +140,7 @@ describe('ProfilePage', () => {
         socialLinks: [
           { platform: 'LINKEDIN', url: 'https://linkedin.com/in/erickson' },
         ],
+        available: true,
       },
     ])
   })
@@ -236,6 +260,58 @@ describe('ProfilePage', () => {
       screen.getByRole('button', { name: 'Subir fotografía' }),
     ).toBeDisabled()
     expect(api.photos).toEqual([])
+  })
+
+  it('uploads a CV, replaces it and removes it after confirming (HU035)', async () => {
+    const user = userEvent.setup()
+    render(<ProfilePage />)
+    const cv = within(
+      await screen.findByRole('region', { name: 'CV descargable' }),
+    )
+    expect(cv.getByText(/Sin CV/)).toBeInTheDocument()
+
+    api.cv = () => Promise.resolve({ ...PROFILE, cvUrl: '/uploads/cv.pdf' })
+    await user.upload(cv.getByLabelText('Archivo del CV'), pdf('cv.pdf'))
+    await user.click(cv.getByRole('button', { name: 'Subir CV' }))
+    expect(await cv.findByText('CV publicado.')).toBeInTheDocument()
+    expect(cv.getByRole('link', { name: 'ver el PDF actual' })).toHaveAttribute(
+      'href',
+      '/uploads/cv.pdf',
+    )
+
+    await user.upload(cv.getByLabelText('Nuevo CV'), pdf('cv-2026.pdf'))
+    await user.click(cv.getByRole('button', { name: 'Reemplazar CV' }))
+    expect(await cv.findByText('CV reemplazado.')).toBeInTheDocument()
+
+    api.cv = () => Promise.resolve(PROFILE)
+    await user.click(cv.getByRole('button', { name: 'Quitar CV' }))
+    await user.click(screen.getByRole('button', { name: 'Quitar' }))
+    expect(await cv.findByText('CV eliminado.')).toBeInTheDocument()
+    expect(api.cvs).toEqual(['upload cv.pdf', 'upload cv-2026.pdf', 'remove'])
+  })
+
+  it('rejects a file that is not a PDF, and explains a rejection of the server', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    render(<ProfilePage />)
+    const cv = within(
+      await screen.findByRole('region', { name: 'CV descargable' }),
+    )
+
+    await user.upload(
+      cv.getByLabelText('Archivo del CV'),
+      new File(['x'], 'cv.docx', { type: 'application/msword' }),
+    )
+    expect(cv.getByRole('alert')).toHaveTextContent('Usa un documento PDF')
+    expect(cv.getByRole('button', { name: 'Subir CV' })).toBeDisabled()
+
+    // A file renamed to .pdf passes here: the server checks its real content.
+    api.cv = () => Promise.reject(httpError(400))
+    await user.upload(cv.getByLabelText('Archivo del CV'), pdf('falso.pdf'))
+    await user.click(cv.getByRole('button', { name: 'Subir CV' }))
+    expect(await cv.findByRole('alert')).toHaveTextContent(
+      'El archivo no es un documento PDF válido.',
+    )
+    expect(api.cvs).toEqual(['upload falso.pdf'])
   })
 
   it('offers to retry when the profile cannot be loaded', async () => {

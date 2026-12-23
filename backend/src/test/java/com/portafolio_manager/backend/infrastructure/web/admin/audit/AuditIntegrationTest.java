@@ -11,12 +11,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
 import static org.hamcrest.Matchers.contains;
@@ -24,6 +27,7 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -70,6 +74,7 @@ class AuditIntegrationTest extends AbstractPostgresIntegrationTest {
     @AfterEach
     void cleanUp() {
         jdbcTemplate.update("DELETE FROM audit_log");
+        jdbcTemplate.update("DELETE FROM profiles");
         jdbcTemplate.update("DELETE FROM projects");
         jdbcTemplate.update("DELETE FROM technologies");
         jdbcTemplate.update("DELETE FROM users WHERE email = ?", EMAIL);
@@ -112,6 +117,41 @@ class AuditIntegrationTest extends AbstractPostgresIntegrationTest {
                 .andExpect(jsonPath("$.items[1].targetId").value(id))
                 .andExpect(jsonPath("$.items[3].targetName").value("Sistema ERP"))
                 .andExpect(jsonPath("$.items[3].targetType").value("PROJECT"));
+    }
+
+    @Test
+    void shouldRecordEveryChangeOfTheCv() throws Exception {
+        String token = token(login(PASSWORD).andExpect(status().isOk()));
+        mockMvc.perform(put("/api/admin/profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "fullName": "Audit", "headline": "Titular", "about": "Presentación.",
+                                  "email": "contacto@example.com", "socialLinks": [] }
+                                """))
+                .andExpect(status().isOk());
+        byte[] pdf = "%PDF-1.4 auditoria".getBytes(StandardCharsets.US_ASCII);
+        for (int i = 0; i < 2; i++) { // uploaded, then replaced
+            mockMvc.perform(multipart(HttpMethod.PUT, "/api/admin/profile/cv")
+                            .file(new MockMultipartFile("file", "CV " + i + ".pdf", "application/pdf", pdf))
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-Real-IP", IP))
+                    .andExpect(status().isOk());
+        }
+        for (int i = 0; i < 2; i++) { // removed, then nothing left to remove
+            mockMvc.perform(delete("/api/admin/profile/cv")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-Real-IP", IP))
+                    .andExpect(status().isOk());
+        }
+
+        audit("")
+                .andExpect(jsonPath("$.items[*].action").value(contains("CV_REMOVED", "CV_UPLOADED", "CV_UPLOADED",
+                        "LOGIN_SUCCEEDED")))
+                .andExpect(jsonPath("$.items[0].targetType").value("CV"))
+                .andExpect(jsonPath("$.items[1].targetName").value("CV 1.pdf"))
+                .andExpect(jsonPath("$.items[2].targetName").value("CV 0.pdf"))
+                .andExpect(jsonPath("$.items[2].userId").value((int) userId))
+                .andExpect(jsonPath("$.items[2].ip").value(IP));
+        audit("?action=CV_UPLOADED").andExpect(jsonPath("$.totalItems").value(2));
     }
 
     @Test

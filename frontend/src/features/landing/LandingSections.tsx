@@ -107,6 +107,15 @@ export function HeroSection({ profile }: { profile: Profile | null }) {
       className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-24 sm:px-6 sm:pt-20 md:min-h-[calc(100svh-5rem)] md:grid-cols-[1.15fr_1fr] md:pb-28"
     >
       <div className="min-w-0">
+        {profile.available && (
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+            <span aria-hidden="true" className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            Disponible para nuevos proyectos
+          </p>
+        )}
         <h1
           id={`${SECTION_IDS.home}-title`}
           className="text-4xl font-bold tracking-tight text-balance text-ink-50 sm:text-6xl"
@@ -144,7 +153,7 @@ export function HeroSection({ profile }: { profile: Profile | null }) {
           {profile.cvUrl && (
             <a
               href={profile.cvUrl}
-              download
+              download={`CV ${profile.fullName}.pdf`}
               className="btn btn-secondary px-5 py-3"
             >
               Descargar CV

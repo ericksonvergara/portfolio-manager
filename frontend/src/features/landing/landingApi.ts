@@ -25,8 +25,10 @@ export interface Profile {
   email: string
   location: string | null
   socialLinks: SocialLink[]
+  /** Shows the "Disponible para nuevos proyectos" badge in the presentation (HU035). */
+  available: boolean
   /** The downloadable CV (HU035); the button is shown only when it is published. */
-  cvUrl?: string | null
+  cvUrl: string | null
 }
 
 /** How well the owner masters a technology (HU036). */

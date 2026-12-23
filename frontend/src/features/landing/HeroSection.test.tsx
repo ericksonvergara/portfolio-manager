@@ -15,6 +15,8 @@ const PROFILE: Profile = {
     { platform: 'GITHUB', url: 'https://github.com/ericksonvergara' },
     { platform: 'LINKEDIN', url: 'https://www.linkedin.com/in/example' },
   ],
+  available: false,
+  cvUrl: null,
 }
 
 function renderHero(profile: Partial<Profile> = {}) {
@@ -65,7 +67,21 @@ describe('HeroSection (HU033)', () => {
     renderHero({ cvUrl: '/uploads/cv.pdf' })
     const cv = screen.getByRole('link', { name: 'Descargar CV' })
     expect(cv).toHaveAttribute('href', '/uploads/cv.pdf')
-    expect(cv).toHaveAttribute('download')
+    // Saved with a readable name instead of the random one of the server.
+    expect(cv).toHaveAttribute('download', 'CV Erickson Vergara.pdf')
+  })
+
+  it('shows the availability badge only when the owner is available (HU035)', () => {
+    const { unmount } = renderHero()
+    expect(
+      screen.queryByText('Disponible para nuevos proyectos'),
+    ).not.toBeInTheDocument()
+    unmount()
+
+    renderHero({ available: true })
+    expect(
+      screen.getByText('Disponible para nuevos proyectos'),
+    ).toBeInTheDocument()
   })
 
   it('shows the social networks as icon buttons', () => {

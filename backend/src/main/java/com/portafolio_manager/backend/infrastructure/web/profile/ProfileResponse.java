@@ -32,7 +32,13 @@ public record ProfileResponse(
         String location,
 
         @Schema(description = "Redes sociales en orden de aparición")
-        List<SocialLinkResponse> socialLinks
+        List<SocialLinkResponse> socialLinks,
+
+        @Schema(description = "Disponible para nuevos proyectos: muestra la etiqueta en la presentación", example = "true")
+        boolean available,
+
+        @Schema(description = "URL del CV en PDF; puede ser nula", example = "/uploads/cv.pdf", nullable = true)
+        String cvUrl
 ) {
 
     public static ProfileResponse from(Profile profile) {
@@ -44,7 +50,9 @@ public record ProfileResponse(
                 profile.photoUrl(),
                 profile.email(),
                 profile.location(),
-                profile.socialLinks().stream().map(SocialLinkResponse::from).toList()
+                profile.socialLinks().stream().map(SocialLinkResponse::from).toList(),
+                profile.available(),
+                profile.cvUrl()
         );
     }
 

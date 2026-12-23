@@ -11,7 +11,7 @@ import java.util.Set;
 /**
  * The data the administrator enters for the public profile (HU023). The email is the public contact
  * address, not the login one. The summary (HU033) and the location are optional and the photo is managed apart, so a draft never
- * carries it. The social links keep the order in which they are given, one per platform.
+ * carries it, and neither does the CV (HU035). The social links keep the order in which they are given, one per platform.
  */
 public record ProfileDraft(
         String fullName,
@@ -20,7 +20,8 @@ public record ProfileDraft(
         String about,
         String email,
         String location,
-        List<SocialLink> socialLinks
+        List<SocialLink> socialLinks,
+        boolean available
 ) {
 
     public ProfileDraft {
