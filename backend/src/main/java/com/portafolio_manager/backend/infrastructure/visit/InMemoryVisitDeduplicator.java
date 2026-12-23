@@ -36,8 +36,8 @@ class InMemoryVisitDeduplicator implements VisitDeduplicatorPort {
 
     private final VisitProperties properties;
     private final Clock clock;
-    /** A Mac is not thread-safe and costly to create: each request thread keeps its own, already keyed. */
-    private final ThreadLocal<Mac> mac;
+    /** The random key of the process; a Mac is not thread-safe, so each fingerprint uses a new one. */
+    private final SecretKeySpec key;
 
     /** Fingerprint and end of its window. Entries never change, so the insertion order is the expiry order. */
     private final Map<String, Instant> visitors = new LinkedHashMap<>();
@@ -47,8 +47,7 @@ class InMemoryVisitDeduplicator implements VisitDeduplicatorPort {
         this.clock = clock;
         byte[] secret = new byte[KEY_BYTES];
         new SecureRandom().nextBytes(secret);
-        SecretKeySpec key = new SecretKeySpec(secret, ALGORITHM);
-        this.mac = ThreadLocal.withInitial(() -> newMac(key));
+        this.key = new SecretKeySpec(secret, ALGORITHM);
     }
 
     @Override
@@ -83,7 +82,7 @@ class InMemoryVisitDeduplicator implements VisitDeduplicatorPort {
 
     private String fingerprint(VisitRequest request) {
         String visit = request.clientIp() + SEPARATOR + request.userAgent() + SEPARATOR + request.projectSlug();
-        return Base64.getEncoder().encodeToString(mac.get().doFinal(visit.getBytes(StandardCharsets.UTF_8)));
+        return Base64.getEncoder().encodeToString(newMac(key).doFinal(visit.getBytes(StandardCharsets.UTF_8)));
     }
 
     private static Mac newMac(SecretKeySpec key) {

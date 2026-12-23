@@ -38,6 +38,14 @@ class AuditLogPersistenceAdapter implements AuditLogRepositoryPort {
             row.getString("ip")
     );
 
+    // Constant statements, one per filter: the SQL is never built from strings at runtime.
+    private static final String COUNT_ALL = "SELECT COUNT(*) FROM audit_log";
+    private static final String COUNT_BY_ACTION = "SELECT COUNT(*) FROM audit_log WHERE action = ?";
+    private static final String PAGE_ALL =
+            "SELECT * FROM audit_log ORDER BY occurred_at DESC, id DESC LIMIT ? OFFSET ?";
+    private static final String PAGE_BY_ACTION =
+            "SELECT * FROM audit_log WHERE action = ? ORDER BY occurred_at DESC, id DESC LIMIT ? OFFSET ?";
+
     private final JdbcTemplate jdbcTemplate;
 
     AuditLogPersistenceAdapter(JdbcTemplate jdbcTemplate) {
@@ -70,17 +78,16 @@ class AuditLogPersistenceAdapter implements AuditLogRepositoryPort {
     @Override
     @Transactional(readOnly = true)
     public AuditPage findPage(AuditQuery query) {
-        String where = query.action() == null ? "" : " WHERE action = ?";
-        List<Object> filter = query.action() == null ? List.of() : List.of(query.action().name());
+        boolean filtered = query.action() != null;
+        List<Object> filter = filtered ? List.of(query.action().name()) : List.of();
 
-        Long total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM audit_log" + where, Long.class,
+        Long total = jdbcTemplate.queryForObject(filtered ? COUNT_BY_ACTION : COUNT_ALL, Long.class,
                 filter.toArray());
         List<Object> arguments = new ArrayList<>(filter);
         arguments.add(query.size());
         arguments.add((long) query.page() * query.size());
-        List<AuditEntry> items = jdbcTemplate.query(
-                "SELECT * FROM audit_log" + where + " ORDER BY occurred_at DESC, id DESC LIMIT ? OFFSET ?",
-                ENTRY, arguments.toArray());
+        List<AuditEntry> items = jdbcTemplate.query(filtered ? PAGE_BY_ACTION : PAGE_ALL, ENTRY,
+                arguments.toArray());
         return new AuditPage(items, query.page(), query.size(), total == null ? 0 : total);
     }
 

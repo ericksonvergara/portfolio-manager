@@ -63,4 +63,15 @@ class ImageUploadTest {
         assertThat(ImageFormat.detect(new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF})).contains(ImageFormat.JPEG);
         assertThat(ImageFormat.detect(new byte[0])).isEmpty();
     }
+
+    @Test
+    void shouldCompareTheBytesAndNotPrintThemInToString() {
+        ImageUpload upload = new ImageUpload(new byte[] {1, 2, 3}, "foto.png", "image/png");
+        ImageUpload sameBytes = new ImageUpload(new byte[] {1, 2, 3}, "foto.png", "image/png");
+
+        assertThat(upload).isEqualTo(sameBytes).hasSameHashCodeAs(sameBytes);
+        assertThat(upload).isNotEqualTo(new ImageUpload(new byte[] {1, 2, 4}, "foto.png", "image/png"));
+        assertThat(upload).isNotEqualTo(new ImageUpload(new byte[] {1, 2, 3}, "otra.png", "image/png"));
+        assertThat(upload).hasToString("ImageUpload[3 bytes, originalFilename=foto.png, contentType=image/png]");
+    }
 }
