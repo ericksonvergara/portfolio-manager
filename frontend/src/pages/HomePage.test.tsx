@@ -75,6 +75,8 @@ const PROFILE: Profile = {
     { platform: 'GITHUB', url: 'https://github.com/ericksonvergara' },
     { platform: 'LINKEDIN', url: 'https://www.linkedin.com/in/example' },
   ],
+  available: false,
+  cvUrl: null,
 }
 
 const TECHNOLOGIES: Technology[] = [

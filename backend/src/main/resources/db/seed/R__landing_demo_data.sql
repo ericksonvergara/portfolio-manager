@@ -2,7 +2,7 @@
 -- SPRING_FLYWAY_LOCATIONS includes classpath:db/seed, which production never sets.
 -- Repeatable migration: Flyway re-runs it whenever it changes, so every statement is idempotent.
 
-INSERT INTO profiles (full_name, headline, summary, about, photo_url, email, location)
+INSERT INTO profiles (full_name, headline, summary, about, photo_url, email, location, available)
 VALUES (
     'Erickson Vergara',
     'Desarrollador Full Stack',
@@ -11,7 +11,8 @@ VALUES (
         || 'Me interesan la arquitectura limpia, las pruebas automatizadas y los despliegues reproducibles con Docker.',
     '/demo/profile.svg',
     'contacto@example.com',
-    'Colombia'
+    'Colombia',
+    TRUE
 )
 ON CONFLICT (singleton) DO UPDATE SET
     full_name  = EXCLUDED.full_name,
@@ -21,6 +22,7 @@ ON CONFLICT (singleton) DO UPDATE SET
     photo_url  = EXCLUDED.photo_url,
     email      = EXCLUDED.email,
     location   = EXCLUDED.location,
+    available  = EXCLUDED.available,
     updated_at = now();
 
 DELETE FROM social_links;

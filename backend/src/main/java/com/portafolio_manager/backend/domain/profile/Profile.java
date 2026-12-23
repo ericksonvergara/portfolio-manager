@@ -4,7 +4,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Public profile of the portfolio owner. The summary, the photo and the location are optional.
+ * Public profile of the portfolio owner. The summary, the photo, the location and the CV are optional;
+ * {@code available} shows the availability badge (HU035).
  */
 public record Profile(
         String fullName,
@@ -14,7 +15,9 @@ public record Profile(
         String photoUrl,
         String email,
         String location,
-        List<SocialLink> socialLinks
+        List<SocialLink> socialLinks,
+        boolean available,
+        String cvUrl
 ) {
 
     public Profile {

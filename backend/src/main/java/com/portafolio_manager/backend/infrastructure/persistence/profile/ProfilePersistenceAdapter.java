@@ -45,6 +45,15 @@ class ProfilePersistenceAdapter implements ProfileRepositoryPort {
         });
     }
 
+    @Override
+    @Transactional
+    public Optional<Profile> setCv(String cvUrl) {
+        return profileRepository.findFirstByOrderByIdAsc().map(entity -> {
+            entity.setCvUrl(cvUrl);
+            return toDomain(profileRepository.saveAndFlush(entity));
+        });
+    }
+
     private static Profile toDomain(ProfileJpaEntity entity) {
         return new Profile(
                 entity.getFullName(),
@@ -56,7 +65,9 @@ class ProfilePersistenceAdapter implements ProfileRepositoryPort {
                 entity.getLocation(),
                 entity.getSocialLinks().stream()
                         .map(link -> new SocialLink(link.getPlatform(), link.getUrl()))
-                        .toList()
+                        .toList(),
+                entity.isAvailable(),
+                entity.getCvUrl()
         );
     }
 }

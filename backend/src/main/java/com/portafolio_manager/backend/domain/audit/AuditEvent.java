@@ -18,6 +18,7 @@ public record AuditEvent(
 
     public static final String PROJECT = "PROJECT";
     public static final String USER = "USER";
+    public static final String CV = "CV";
 
     public AuditEvent {
         Objects.requireNonNull(action, "action must not be null");
@@ -33,5 +34,10 @@ public record AuditEvent(
     public static AuditEvent onProject(
             AuditAction action, Long userId, String actorEmail, Long projectId, String projectName, String ip) {
         return new AuditEvent(action, userId, actorEmail, PROJECT, projectId, projectName, ip);
+    }
+
+    /** A change of the downloadable CV (HU035), with the name of the uploaded file if there is one. */
+    public static AuditEvent onCv(AuditAction action, Long userId, String actorEmail, String fileName, String ip) {
+        return new AuditEvent(action, userId, actorEmail, CV, null, fileName, ip);
     }
 }

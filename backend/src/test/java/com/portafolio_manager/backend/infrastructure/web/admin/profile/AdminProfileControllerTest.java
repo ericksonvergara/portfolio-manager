@@ -1,10 +1,17 @@
 package com.portafolio_manager.backend.infrastructure.web.admin.profile;
 
+import com.portafolio_manager.backend.application.port.in.audit.RecordAuditEventUseCase;
 import com.portafolio_manager.backend.application.port.in.profile.GetPublicProfileUseCase;
+import com.portafolio_manager.backend.application.port.in.profile.RemoveProfileCvUseCase;
 import com.portafolio_manager.backend.application.port.in.profile.RemoveProfilePhotoUseCase;
+import com.portafolio_manager.backend.application.port.in.profile.SetProfileCvUseCase;
 import com.portafolio_manager.backend.application.port.in.profile.SetProfilePhotoUseCase;
 import com.portafolio_manager.backend.application.port.in.profile.UpdateProfileUseCase;
 import com.portafolio_manager.backend.application.port.out.auth.RevokedAccessTokenRepositoryPort;
+import com.portafolio_manager.backend.domain.audit.AuditAction;
+import com.portafolio_manager.backend.domain.audit.AuditEvent;
+import com.portafolio_manager.backend.domain.document.InvalidDocumentException;
+import com.portafolio_manager.backend.domain.document.PdfUpload;
 import com.portafolio_manager.backend.domain.image.ImageUpload;
 import com.portafolio_manager.backend.domain.profile.InvalidProfileException;
 import com.portafolio_manager.backend.domain.profile.Profile;
@@ -31,6 +38,8 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -52,6 +61,7 @@ class AdminProfileControllerTest {
               "about": "Presentación.",
               "email": "contacto@example.com",
               "location": "Colombia",
+              "available": true,
               "socialLinks": [
                 { "platform": "GITHUB", "url": "https://github.com/ericksonvergara" },
                 { "platform": "WEBSITE", "url": " https://example.com " }
@@ -62,7 +72,9 @@ class AdminProfileControllerTest {
     private static final Profile PROFILE = new Profile(
             "Erickson Vergara", "Desarrollador Full Stack", "Resumen.", "Presentación.", "/uploads/foto.png",
             "contacto@example.com", "Colombia",
-            List.of(new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara"))
+            List.of(new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara")),
+            true,
+            null
     );
 
     @Autowired
@@ -82,6 +94,15 @@ class AdminProfileControllerTest {
 
     @MockitoBean
     private RemoveProfilePhotoUseCase removeProfilePhotoUseCase;
+
+    @MockitoBean
+    private SetProfileCvUseCase setProfileCvUseCase;
+
+    @MockitoBean
+    private RemoveProfileCvUseCase removeProfileCvUseCase;
+
+    @MockitoBean
+    private RecordAuditEventUseCase recordAuditEventUseCase;
 
     @MockitoBean
     private RevokedAccessTokenRepositoryPort revokedAccessTokenRepository;
@@ -115,6 +136,7 @@ class AdminProfileControllerTest {
         when(updateProfileUseCase.execute(argThat((ProfileDraft draft) ->
                 draft.fullName().equals("Erickson Vergara")
                         && draft.summary().equals("Resumen.")
+                        && draft.available()
                         && draft.socialLinks().equals(List.of(
                                 new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara"),
                                 new SocialLink(SocialPlatform.WEBSITE, "https://example.com"))))))
@@ -168,6 +190,67 @@ class AdminProfileControllerTest {
         when(removeProfilePhotoUseCase.execute(null)).thenThrow(new ProfileNotFoundException());
         mockMvc.perform(delete("/api/admin/profile/photo").header(HttpHeaders.AUTHORIZATION, bearer("ADMIN")))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldUploadTheCvAndAuditItWithTheFileName() throws Exception {
+        Profile withCv = withCv("/uploads/cv.pdf");
+        when(setProfileCvUseCase.execute(argThat((PdfUpload cv) -> "cv.pdf".equals(cv.fileName())))).thenReturn(withCv);
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/admin/profile/cv")
+                        .file(new MockMultipartFile("file", "cv.pdf", "application/pdf", new byte[]{'%'}))
+                        .header(HttpHeaders.AUTHORIZATION, bearer("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cvUrl").value("/uploads/cv.pdf"))
+                .andExpect(jsonPath("$.available").value(true));
+
+        verify(recordAuditEventUseCase).execute(argThat((AuditEvent event) ->
+                event.action() == AuditAction.CV_UPLOADED
+                        && event.userId() == 1L
+                        && AuditEvent.CV.equals(event.targetType())
+                        && "cv.pdf".equals(event.targetName())));
+    }
+
+    @Test
+    void shouldNotAuditARejectedCv() throws Exception {
+        when(setProfileCvUseCase.execute(any(PdfUpload.class)))
+                .thenThrow(new InvalidDocumentException("The file content is not a PDF document"));
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/admin/profile/cv")
+                        .file(new MockMultipartFile("file", "cv.pdf", "application/pdf", new byte[]{1}))
+                        .header(HttpHeaders.AUTHORIZATION, bearer("ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("The file content is not a PDF document"));
+        verifyNoInteractions(recordAuditEventUseCase);
+    }
+
+    @Test
+    void shouldAuditTheRemovalOnlyWhenThereWasACv() throws Exception {
+        when(getProfileUseCase.execute(null)).thenReturn(withCv("/uploads/cv.pdf"));
+        when(removeProfileCvUseCase.execute(null)).thenReturn(PROFILE);
+        mockMvc.perform(delete("/api/admin/profile/cv").header(HttpHeaders.AUTHORIZATION, bearer("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cvUrl").doesNotExist());
+        verify(recordAuditEventUseCase).execute(argThat((AuditEvent event) ->
+                event.action() == AuditAction.CV_REMOVED && event.targetName() == null));
+
+        when(getProfileUseCase.execute(null)).thenReturn(PROFILE);
+        mockMvc.perform(delete("/api/admin/profile/cv").header(HttpHeaders.AUTHORIZATION, bearer("ADMIN")))
+                .andExpect(status().isOk());
+        verify(recordAuditEventUseCase, times(1)).execute(any(AuditEvent.class));
+    }
+
+    @Test
+    void shouldOnlyLetAnAdministratorChangeTheCv() throws Exception {
+        mockMvc.perform(delete("/api/admin/profile/cv")).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/admin/profile/cv").header(HttpHeaders.AUTHORIZATION, bearer("USER")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(removeProfileCvUseCase, setProfileCvUseCase, recordAuditEventUseCase);
+    }
+
+    private static Profile withCv(String cvUrl) {
+        return new Profile(PROFILE.fullName(), PROFILE.headline(), PROFILE.summary(), PROFILE.about(),
+                PROFILE.photoUrl(), PROFILE.email(), PROFILE.location(), PROFILE.socialLinks(), PROFILE.available(), cvUrl);
     }
 
     private String bearer(String role) {

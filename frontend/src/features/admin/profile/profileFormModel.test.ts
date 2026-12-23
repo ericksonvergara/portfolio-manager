@@ -21,6 +21,8 @@ const PROFILE: Profile = {
     { platform: 'WEBSITE', url: 'https://example.com' },
     { platform: 'GITHUB', url: 'https://github.com/ericksonvergara' },
   ],
+  available: true,
+  cvUrl: '/uploads/cv.pdf',
 }
 
 function httpError(status: number, message: string) {
@@ -55,6 +57,7 @@ describe('profileFormModel', () => {
         { platform: 'GITHUB', url: 'https://github.com/ericksonvergara' },
         { platform: 'WEBSITE', url: 'https://example.com' },
       ],
+      available: true,
     })
   })
 

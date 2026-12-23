@@ -54,6 +54,12 @@ public class ProfileJpaEntity {
     @Column(length = 100)
     private String location;
 
+    @Column(nullable = false)
+    private boolean available;
+
+    @Column(name = "cv_url", length = 500)
+    private String cvUrl;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -78,6 +84,7 @@ public class ProfileJpaEntity {
         about = draft.about();
         email = draft.email();
         location = draft.location();
+        available = draft.available();
         updatedAt = Instant.now();
 
         // Links are updated in place by platform: removing and re-inserting one would break the unique
@@ -100,6 +107,11 @@ public class ProfileJpaEntity {
 
     void setPhotoUrl(String photoUrl) {
         this.photoUrl = photoUrl;
+        updatedAt = Instant.now();
+    }
+
+    void setCvUrl(String cvUrl) {
+        this.cvUrl = cvUrl;
         updatedAt = Instant.now();
     }
 
@@ -129,6 +141,14 @@ public class ProfileJpaEntity {
 
     public String getLocation() {
         return location;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public String getCvUrl() {
+        return cvUrl;
     }
 
     public List<SocialLinkJpaEntity> getSocialLinks() {
