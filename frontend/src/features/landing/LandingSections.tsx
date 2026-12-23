@@ -494,31 +494,40 @@ function SearchableProjects({ all }: { all: ProjectCard[] }) {
   )
 }
 
+/**
+ * A published project (HU002, redesigned in HU037): cover, short description, technologies as tags,
+ * a link to its detail page and icon links to the published site and to the repository.
+ */
 function ProjectCardItem({ project }: { project: ProjectCard }) {
   return (
     <li className="flex">
-      <article className="surface surface-interactive flex flex-1 flex-col overflow-hidden">
-        <img
-          src={project.coverImageUrl}
-          alt={`Imagen del proyecto ${project.name}`}
-          width={640}
-          height={360}
-          loading="lazy"
-          className="aspect-video w-full border-b border-line object-cover"
-        />
+      <article className="group surface surface-interactive flex flex-1 flex-col overflow-hidden">
+        <div className="relative overflow-hidden border-b border-line">
+          <img
+            src={project.coverImageUrl}
+            alt={`Imagen del proyecto ${project.name}`}
+            width={640}
+            height={360}
+            loading="lazy"
+            className="aspect-video w-full object-cover transition duration-500 motion-safe:group-hover:scale-105"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-night-950/80 via-night-950/10 to-transparent"
+          />
+          {project.featured && (
+            <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-accent-400 px-2.5 py-1 text-xs font-semibold text-accent-950 shadow-glow">
+              <StarIcon />
+              Destacado
+            </span>
+          )}
+        </div>
         <div className="flex flex-1 flex-col gap-4 p-5">
           <div>
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="text-lg font-semibold text-ink-50">
-                {project.name}
-              </h3>
-              {project.featured && (
-                <span className="shrink-0 rounded-full bg-accent-400/15 px-2.5 py-0.5 text-xs font-semibold text-accent-300">
-                  Destacado
-                </span>
-              )}
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-ink-300">
+            <h3 className="text-lg font-semibold text-ink-50">
+              {project.name}
+            </h3>
+            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-300">
               {project.shortDescription}
             </p>
           </div>
@@ -534,29 +543,77 @@ function ProjectCardItem({ project }: { project: ProjectCard }) {
               ))}
             </ul>
           )}
-          <div className="mt-auto flex flex-wrap gap-3 pt-2">
+          <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
             <Link
               to={`/proyectos/${project.slug}`}
               aria-label={`Ver proyecto ${project.name}`}
-              className="btn btn-primary px-4 py-2 text-sm"
+              className="focus-ring inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-accent-300 transition hover:text-accent-200"
             >
-              Ver proyecto
+              Ver detalles
+              <ArrowIcon />
             </Link>
-            {project.repositoryUrl && (
-              <a
-                href={project.repositoryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Repositorio de ${project.name}`}
-                className="btn btn-secondary px-4 py-2 text-sm"
-              >
-                Repositorio
-              </a>
-            )}
+            <div className="flex gap-2">
+              {project.projectUrl && (
+                <a
+                  href={project.projectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Abrir ${project.name} publicado (pestaña nueva)`}
+                  title="Ver el proyecto publicado"
+                  className={ICON_LINK}
+                >
+                  <ExternalLinkIcon />
+                </a>
+              )}
+              {project.repositoryUrl && (
+                <a
+                  href={project.repositoryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Repositorio de ${project.name}`}
+                  title="Ver el código fuente"
+                  className={ICON_LINK}
+                >
+                  <CodeIcon />
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </article>
     </li>
+  )
+}
+
+const ICON_LINK =
+  'focus-ring flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-night-800/60 text-ink-200 transition hover:border-accent-400 hover:text-accent-300 hover:shadow-glow'
+
+function ExternalLinkIcon() {
+  return (
+    <svg {...ICON_PROPS} className="h-4 w-4">
+      <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </svg>
+  )
+}
+
+function CodeIcon() {
+  return (
+    <svg {...ICON_PROPS} className="h-4 w-4">
+      <path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" />
+    </svg>
+  )
+}
+
+function StarIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-3 w-3"
+      fill="currentColor"
+    >
+      <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z" />
+    </svg>
   )
 }
 
