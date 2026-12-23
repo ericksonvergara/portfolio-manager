@@ -1,12 +1,17 @@
 import { isAxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
-import type { TechnologyCategory } from '../../landing/landingApi'
-import { CATEGORY_LABELS } from '../../landing/labels'
+import type {
+  TechnologyCategory,
+  TechnologyLevel,
+} from '../../landing/landingApi'
+import { CATEGORY_LABELS, LEVEL_LABELS } from '../../landing/labels'
 import type { AdminTechnology, TechnologyInput } from './adminTechnologiesApi'
 
 interface TechnologyValues {
   name: string
   category: TechnologyCategory
+  /** Empty when the technology has no level. */
+  level: TechnologyLevel | ''
   displayOrder: string
 }
 
@@ -38,9 +43,10 @@ export function TechnologyForm({
       ? {
           name: editing.name,
           category: editing.category,
+          level: editing.level ?? '',
           displayOrder: String(editing.displayOrder),
         }
-      : { name: '', category: 'BACKEND', displayOrder: '0' },
+      : { name: '', category: 'BACKEND', level: '', displayOrder: '0' },
   })
 
   const submit = async (values: TechnologyValues) => {
@@ -48,6 +54,7 @@ export function TechnologyForm({
       await onSave({
         name: values.name.trim(),
         category: values.category,
+        level: values.level || null,
         displayOrder: Number(values.displayOrder),
       })
       if (!editing) reset()
@@ -82,7 +89,7 @@ export function TechnologyForm({
           {errors.root.message}
         </p>
       )}
-      <div className="grid gap-4 sm:grid-cols-[2fr_1.5fr_1fr]">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1.5fr_1.5fr_1fr]">
         <div>
           <label
             htmlFor="technology-name"
@@ -126,6 +133,26 @@ export function TechnologyForm({
                 </option>
               ),
             )}
+          </select>
+        </div>
+        <div>
+          <label
+            htmlFor="technology-level"
+            className="mb-1 block text-sm font-medium text-slate-200"
+          >
+            Nivel <span className="text-slate-500">(opcional)</span>
+          </label>
+          <select
+            id="technology-level"
+            className={INPUT}
+            {...register('level')}
+          >
+            <option value="">Sin nivel</option>
+            {(Object.keys(LEVEL_LABELS) as TechnologyLevel[]).map((level) => (
+              <option key={level} value={level}>
+                {LEVEL_LABELS[level]}
+              </option>
+            ))}
           </select>
         </div>
         <div>

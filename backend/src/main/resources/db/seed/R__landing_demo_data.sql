@@ -34,19 +34,20 @@ CROSS JOIN (VALUES
     ('WEBSITE',  'https://example.com',                      3)
 ) AS link (platform, url, display_order);
 
-INSERT INTO technologies (name, category, display_order)
+INSERT INTO technologies (name, category, level, display_order)
 VALUES
-    ('Java',         'BACKEND',  1),
-    ('Spring Boot',  'BACKEND',  2),
-    ('React',        'FRONTEND', 3),
-    ('TypeScript',   'FRONTEND', 4),
-    ('Tailwind CSS', 'FRONTEND', 5),
-    ('PostgreSQL',   'DATABASE', 6),
-    ('Docker',       'DEVOPS',   7),
-    ('GitHub Actions', 'DEVOPS', 8),
-    ('Git',          'TOOLS',    9)
+    ('Java',           'BACKEND',  'ADVANCED',     1),
+    ('Spring Boot',    'BACKEND',  'ADVANCED',     2),
+    ('React',          'FRONTEND', 'INTERMEDIATE', 3),
+    ('TypeScript',     'FRONTEND', 'INTERMEDIATE', 4),
+    ('Tailwind CSS',   'FRONTEND', 'INTERMEDIATE', 5),
+    ('PostgreSQL',     'DATABASE', 'ADVANCED',     6),
+    ('Docker',         'DEVOPS',   'INTERMEDIATE', 7),
+    ('GitHub Actions', 'DEVOPS',   'BASIC',        8),
+    ('Git',            'TOOLS',    NULL,           9)
 ON CONFLICT (name) DO UPDATE SET
     category      = EXCLUDED.category,
+    level         = EXCLUDED.level,
     display_order = EXCLUDED.display_order,
     updated_at    = now();
 

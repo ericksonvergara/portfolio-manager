@@ -21,12 +21,12 @@ vi.mock('../../features/admin/technologies/adminTechnologiesApi', () => ({
   listAdminTechnologies: () => Promise.resolve(api.catalog),
   createTechnology: (input: TechnologyInput) => {
     api.calls.push(
-      `create ${input.name} ${input.category} ${input.displayOrder}`,
+      `create ${input.name} ${input.category} ${input.level} ${input.displayOrder}`,
     )
     return api.createAnswer(input)
   },
   updateTechnology: (id: number, input: TechnologyInput) => {
-    api.calls.push(`update ${id} ${input.name}`)
+    api.calls.push(`update ${id} ${input.name} ${input.level}`)
     return Promise.resolve({ id, projectCount: 2, ...input })
   },
   deleteTechnology: (id: number) => {
@@ -48,6 +48,7 @@ beforeEach(() => {
       id: 1,
       name: 'Java',
       category: 'BACKEND',
+      level: 'ADVANCED',
       displayOrder: 1,
       projectCount: 2,
     },
@@ -55,6 +56,7 @@ beforeEach(() => {
       id: 2,
       name: 'Vue',
       category: 'FRONTEND',
+      level: null,
       displayOrder: 2,
       projectCount: 0,
     },
@@ -72,6 +74,9 @@ describe('TechnologiesPage', () => {
       await screen.findByRole('rowheader', { name: 'Java' })
     ).closest('tr')!
     expect(within(java).getByText('Backend')).toBeInTheDocument()
+    expect(within(java).getByText('Avanzado')).toBeInTheDocument()
+    const vue = screen.getByRole('rowheader', { name: 'Vue' }).closest('tr')!
+    expect(within(vue).getByText('Sin nivel')).toBeInTheDocument()
     expect(within(java).getByText('2')).toBeInTheDocument()
     // RN005: a technology in use cannot be deleted
     expect(
@@ -87,6 +92,7 @@ describe('TechnologiesPage', () => {
     await user.type(await screen.findByLabelText('Nombre'), '  Kotlin ')
     await user.clear(screen.getByLabelText('Orden'))
     await user.type(screen.getByLabelText('Orden'), '3')
+    await user.selectOptions(screen.getByLabelText(/Nivel/), 'Intermedio')
     await user.click(screen.getByRole('button', { name: 'Agregar tecnología' }))
 
     expect(
@@ -95,7 +101,7 @@ describe('TechnologiesPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'Tecnología «Kotlin» agregada.',
     )
-    expect(api.calls).toEqual(['create Kotlin BACKEND 3'])
+    expect(api.calls).toEqual(['create Kotlin BACKEND INTERMEDIATE 3'])
     expect(screen.getByLabelText('Nombre')).toHaveValue('')
   })
 
@@ -124,6 +130,8 @@ describe('TechnologiesPage', () => {
       screen.getByRole('heading', { name: 'Editar «Java»' }),
     ).toBeInTheDocument()
     expect(screen.getByLabelText('Nombre')).toHaveValue('Java')
+    expect(screen.getByLabelText(/Nivel/)).toHaveValue('ADVANCED')
+    await user.selectOptions(screen.getByLabelText(/Nivel/), 'Sin nivel')
     await user.clear(screen.getByLabelText('Nombre'))
     await user.type(screen.getByLabelText('Nombre'), 'Java 21')
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
@@ -131,7 +139,7 @@ describe('TechnologiesPage', () => {
     expect(
       await screen.findByRole('rowheader', { name: 'Java 21' }),
     ).toBeInTheDocument()
-    expect(api.calls).toEqual(['update 1 Java 21'])
+    expect(api.calls).toEqual(['update 1 Java 21 null'])
     expect(
       screen.getByRole('heading', { name: 'Nueva tecnología' }),
     ).toBeInTheDocument()
