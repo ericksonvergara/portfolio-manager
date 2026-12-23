@@ -1,5 +1,6 @@
 package com.portafolio_manager.backend.domain.image;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -18,6 +19,27 @@ public record ImageUpload(byte[] content, String originalFilename, String conten
 
     public ImageUpload {
         Objects.requireNonNull(content, "content must not be null");
+    }
+
+    /** Two uploads are equal when their bytes are, not only when they share the same array. */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof ImageUpload that
+                && Arrays.equals(content, that.content)
+                && Objects.equals(originalFilename, that.originalFilename)
+                && Objects.equals(contentType, that.contentType);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * Objects.hash(originalFilename, contentType) + Arrays.hashCode(content);
+    }
+
+    /** The size instead of the bytes, which would flood the logs. */
+    @Override
+    public String toString() {
+        return "ImageUpload[" + content.length + " bytes, originalFilename=" + originalFilename
+                + ", contentType=" + contentType + "]";
     }
 
     /**

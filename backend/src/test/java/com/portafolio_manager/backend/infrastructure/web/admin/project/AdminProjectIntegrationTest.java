@@ -1,5 +1,6 @@
 package com.portafolio_manager.backend.infrastructure.web.admin.project;
 
+import com.jayway.jsonpath.JsonPath;
 import com.portafolio_manager.backend.application.port.out.project.ProjectRepositoryPort;
 import com.portafolio_manager.backend.domain.project.DuplicateProjectNameException;
 import com.portafolio_manager.backend.domain.project.ProjectDraft;
@@ -254,7 +255,7 @@ class AdminProjectIntegrationTest extends AbstractPostgresIntegrationTest {
         String response = create(name, technologyIds)
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        return Long.parseLong(response.replaceAll("(?s).*?\"id\":(\\d+).*", "$1"));
+        return JsonPath.<Number>read(response, "$.id").longValue();
     }
 
     private ResultActions update(long id, String name, long... technologyIds) throws Exception {
