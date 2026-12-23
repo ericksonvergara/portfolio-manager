@@ -153,6 +153,36 @@ describe('HomePage projects (HU002)', () => {
     expect(repository).toHaveAttribute('target', '_blank')
   })
 
+  it('opens the published project from an external link icon (HU037)', async () => {
+    renderHome()
+
+    const portfolio = await screen.findByRole('region', { name: 'Portafolio' })
+    const site = within(portfolio).getByRole('link', {
+      name: 'Abrir Portfolio Manager publicado (pestaña nueva)',
+    })
+    expect(site).toHaveAttribute('href', 'https://example.com')
+    expect(site).toHaveAttribute('target', '_blank')
+    expect(site).toHaveAttribute('rel', 'noopener noreferrer')
+    // Agenda de Citas is not published anywhere yet.
+    expect(
+      within(portfolio).queryByRole('link', {
+        name: 'Abrir Agenda de Citas publicado (pestaña nueva)',
+      }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('keeps the featured projects first, with their badge (HU037)', async () => {
+    renderHome()
+
+    const portfolio = await screen.findByRole('region', { name: 'Portafolio' })
+    const cards = within(portfolio).getAllByRole('article')
+    expect(
+      cards.map((card) => within(card).getByRole('heading').textContent),
+    ).toEqual(['Portfolio Manager', 'Agenda de Citas'])
+    expect(within(cards[0]).getByText('Destacado')).toBeInTheDocument()
+    expect(within(cards[1]).queryByText('Destacado')).not.toBeInTheDocument()
+  })
+
   it('hides the repository button when the project has none', async () => {
     renderHome()
 
