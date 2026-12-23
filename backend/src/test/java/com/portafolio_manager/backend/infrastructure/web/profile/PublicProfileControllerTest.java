@@ -40,6 +40,7 @@ class PublicProfileControllerTest {
         when(getPublicProfileUseCase.execute(null)).thenReturn(new Profile(
                 "Erickson Vergara",
                 "Desarrollador Full Stack",
+                "Resumen corto",
                 "Presentación",
                 null,
                 "contacto@example.com",
@@ -47,13 +48,20 @@ class PublicProfileControllerTest {
                 List.of(
                         new SocialLink(SocialPlatform.GITHUB, "https://github.com/ericksonvergara"),
                         new SocialLink(SocialPlatform.LINKEDIN, "https://www.linkedin.com/in/example")
-                )
+                ),
+                true,
+                "/uploads/cv.pdf",
+                2019
         ));
 
         mockMvc.perform(get("/api/public/profile"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Erickson Vergara"))
                 .andExpect(jsonPath("$.headline").value("Desarrollador Full Stack"))
+                .andExpect(jsonPath("$.summary").value("Resumen corto"))
+                .andExpect(jsonPath("$.available").value(true))
+                .andExpect(jsonPath("$.cvUrl").value("/uploads/cv.pdf"))
+                .andExpect(jsonPath("$.careerStartYear").value(2019))
                 .andExpect(jsonPath("$.photoUrl").doesNotExist())
                 .andExpect(jsonPath("$.email").value("contacto@example.com"))
                 .andExpect(jsonPath("$.socialLinks[0].platform").value("GITHUB"))

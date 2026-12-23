@@ -15,7 +15,7 @@ import {
   type TechnologyInput,
 } from '../../features/admin/technologies/adminTechnologiesApi'
 import { TechnologyForm } from '../../features/admin/technologies/TechnologyForm'
-import { CATEGORY_LABELS } from '../../features/landing/labels'
+import { CATEGORY_LABELS, LEVEL_LABELS } from '../../features/landing/labels'
 
 function byDisplayOrder(a: AdminTechnology, b: AdminTechnology) {
   return a.displayOrder - b.displayOrder || a.name.localeCompare(b.name, 'es')
@@ -112,7 +112,7 @@ export function TechnologiesPage() {
             </p>
           ) : (
             <div className="overflow-x-auto rounded-lg border border-slate-800">
-              <table className="w-full min-w-[560px] text-left text-sm">
+              <table className="w-full min-w-[640px] text-left text-sm">
                 <caption className="sr-only">Catálogo de tecnologías</caption>
                 <thead className="bg-slate-900 text-slate-400">
                   <tr>
@@ -121,6 +121,9 @@ export function TechnologiesPage() {
                     </th>
                     <th scope="col" className="px-4 py-3 font-medium">
                       Categoría
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Nivel
                     </th>
                     <th scope="col" className="px-4 py-3 font-medium">
                       Orden
@@ -146,6 +149,13 @@ export function TechnologiesPage() {
                         </th>
                         <td className="px-4 py-3 text-slate-300">
                           {CATEGORY_LABELS[technology.category]}
+                        </td>
+                        <td className="px-4 py-3 text-slate-300">
+                          {technology.level ? (
+                            LEVEL_LABELS[technology.level]
+                          ) : (
+                            <span className="text-slate-500">Sin nivel</span>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-slate-300">
                           {technology.displayOrder}

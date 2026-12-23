@@ -2,23 +2,29 @@
 -- SPRING_FLYWAY_LOCATIONS includes classpath:db/seed, which production never sets.
 -- Repeatable migration: Flyway re-runs it whenever it changes, so every statement is idempotent.
 
-INSERT INTO profiles (full_name, headline, about, photo_url, email, location)
+INSERT INTO profiles (full_name, headline, summary, about, photo_url, email, location, available, career_start_year)
 VALUES (
     'Erickson Vergara',
     'Desarrollador Full Stack',
+    'Creo aplicaciones web rápidas, seguras y fáciles de mantener, del backend a la interfaz.',
     'Construyo aplicaciones web de extremo a extremo con Java, Spring Boot y React. '
         || 'Me interesan la arquitectura limpia, las pruebas automatizadas y los despliegues reproducibles con Docker.',
     '/demo/profile.svg',
     'contacto@example.com',
-    'Colombia'
+    'Colombia',
+    TRUE,
+    2019
 )
 ON CONFLICT (singleton) DO UPDATE SET
     full_name  = EXCLUDED.full_name,
     headline   = EXCLUDED.headline,
+    summary    = EXCLUDED.summary,
     about      = EXCLUDED.about,
     photo_url  = EXCLUDED.photo_url,
     email      = EXCLUDED.email,
     location   = EXCLUDED.location,
+    available  = EXCLUDED.available,
+    career_start_year = EXCLUDED.career_start_year,
     updated_at = now();
 
 DELETE FROM social_links;
@@ -32,19 +38,20 @@ CROSS JOIN (VALUES
     ('WEBSITE',  'https://example.com',                      3)
 ) AS link (platform, url, display_order);
 
-INSERT INTO technologies (name, category, display_order)
+INSERT INTO technologies (name, category, level, display_order)
 VALUES
-    ('Java',         'BACKEND',  1),
-    ('Spring Boot',  'BACKEND',  2),
-    ('React',        'FRONTEND', 3),
-    ('TypeScript',   'FRONTEND', 4),
-    ('Tailwind CSS', 'FRONTEND', 5),
-    ('PostgreSQL',   'DATABASE', 6),
-    ('Docker',       'DEVOPS',   7),
-    ('GitHub Actions', 'DEVOPS', 8),
-    ('Git',          'TOOLS',    9)
+    ('Java',           'BACKEND',  'ADVANCED',     1),
+    ('Spring Boot',    'BACKEND',  'ADVANCED',     2),
+    ('React',          'FRONTEND', 'INTERMEDIATE', 3),
+    ('TypeScript',     'FRONTEND', 'INTERMEDIATE', 4),
+    ('Tailwind CSS',   'FRONTEND', 'INTERMEDIATE', 5),
+    ('PostgreSQL',     'DATABASE', 'ADVANCED',     6),
+    ('Docker',         'DEVOPS',   'INTERMEDIATE', 7),
+    ('GitHub Actions', 'DEVOPS',   'BASIC',        8),
+    ('Git',            'TOOLS',    NULL,           9)
 ON CONFLICT (name) DO UPDATE SET
     category      = EXCLUDED.category,
+    level         = EXCLUDED.level,
     display_order = EXCLUDED.display_order,
     updated_at    = now();
 

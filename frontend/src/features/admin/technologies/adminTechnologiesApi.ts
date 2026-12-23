@@ -1,11 +1,15 @@
 import { api } from '../../../services/api'
-import type { TechnologyCategory } from '../../landing/landingApi'
+import type {
+  TechnologyCategory,
+  TechnologyLevel,
+} from '../../landing/landingApi'
 
 /** A technology of the catalog, with the number of projects that use it (HU021). */
 export interface AdminTechnology {
   id: number
   name: string
   category: TechnologyCategory
+  level: TechnologyLevel | null
   displayOrder: number
   projectCount: number
 }
@@ -13,6 +17,7 @@ export interface AdminTechnology {
 export interface TechnologyInput {
   name: string
   category: TechnologyCategory
+  level: TechnologyLevel | null
   displayOrder: number
 }
 

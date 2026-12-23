@@ -1,6 +1,7 @@
 package com.portafolio_manager.backend.infrastructure.web.admin.technology;
 
 import com.portafolio_manager.backend.domain.technology.TechnologyCategory;
+import com.portafolio_manager.backend.domain.technology.TechnologyLevel;
 import com.portafolio_manager.backend.domain.technology.TechnologyDraft;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -16,11 +17,14 @@ record TechnologyRequest(
         @Schema(example = "BACKEND")
         @NotNull TechnologyCategory category,
 
+        @Schema(example = "ADVANCED", description = "Nivel de dominio; opcional", nullable = true)
+        TechnologyLevel level,
+
         @Schema(example = "2", description = "Orden de aparición dentro del catálogo")
         @NotNull @PositiveOrZero Integer displayOrder
 ) {
 
     TechnologyDraft toDraft() {
-        return new TechnologyDraft(name, category, displayOrder);
+        return new TechnologyDraft(name, category, level, displayOrder);
     }
 }

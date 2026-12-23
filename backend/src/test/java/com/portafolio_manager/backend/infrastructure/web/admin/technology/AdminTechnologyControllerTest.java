@@ -8,6 +8,7 @@ import com.portafolio_manager.backend.application.port.out.auth.RevokedAccessTok
 import com.portafolio_manager.backend.domain.technology.AdminTechnology;
 import com.portafolio_manager.backend.domain.technology.DuplicateTechnologyNameException;
 import com.portafolio_manager.backend.domain.technology.TechnologyCategory;
+import com.portafolio_manager.backend.domain.technology.TechnologyLevel;
 import com.portafolio_manager.backend.domain.technology.TechnologyDraft;
 import com.portafolio_manager.backend.domain.technology.TechnologyInUseException;
 import com.portafolio_manager.backend.infrastructure.security.SecurityConfig;
@@ -40,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(SecurityConfig.class)
 class AdminTechnologyControllerTest {
 
-    private static final AdminTechnology JAVA = new AdminTechnology(1L, "Java", TechnologyCategory.BACKEND, 1, 2);
+    private static final AdminTechnology JAVA = new AdminTechnology(1L, "Java", TechnologyCategory.BACKEND, TechnologyLevel.ADVANCED, 1, 2);
 
     @Autowired
     private MockMvc mockMvc;
@@ -70,21 +71,23 @@ class AdminTechnologyControllerTest {
         mockMvc.perform(get("/api/admin/technologies").header(HttpHeaders.AUTHORIZATION, admin()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Java"))
+                .andExpect(jsonPath("$[0].level").value("ADVANCED"))
                 .andExpect(jsonPath("$[0].projectCount").value(2));
         mockMvc.perform(get("/api/admin/technologies")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void shouldCreateATechnology() throws Exception {
-        when(createTechnologyUseCase.execute(new TechnologyDraft("Kotlin", TechnologyCategory.BACKEND, 3)))
-                .thenReturn(new AdminTechnology(9L, "Kotlin", TechnologyCategory.BACKEND, 3, 0));
+        when(createTechnologyUseCase.execute(new TechnologyDraft("Kotlin", TechnologyCategory.BACKEND, TechnologyLevel.INTERMEDIATE, 3)))
+                .thenReturn(new AdminTechnology(9L, "Kotlin", TechnologyCategory.BACKEND, TechnologyLevel.INTERMEDIATE, 3, 0));
 
         mockMvc.perform(post("/api/admin/technologies")
                         .header(HttpHeaders.AUTHORIZATION, admin())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\": \"Kotlin\", \"category\": \"BACKEND\", \"displayOrder\": 3}"))
+                        .content("{\"name\": \"Kotlin\", \"category\": \"BACKEND\", \"level\": \"INTERMEDIATE\", \"displayOrder\": 3}"))
                 .andExpect(status().isCreated())
-                .andExpect(header().string(HttpHeaders.LOCATION, "/api/admin/technologies/9"));
+                .andExpect(header().string(HttpHeaders.LOCATION, "/api/admin/technologies/9"))
+                .andExpect(jsonPath("$.level").value("INTERMEDIATE"));
     }
 
     @Test
@@ -93,6 +96,11 @@ class AdminTechnologyControllerTest {
                         .header(HttpHeaders.AUTHORIZATION, admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"Kotlin\", \"category\": \"COBOL\", \"displayOrder\": 3}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/admin/technologies")
+                        .header(HttpHeaders.AUTHORIZATION, admin())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Kotlin\", \"category\": \"BACKEND\", \"level\": \"EXPERT\", \"displayOrder\": 3}"))
                 .andExpect(status().isBadRequest());
 
         when(createTechnologyUseCase.execute(any())).thenThrow(new DuplicateTechnologyNameException("java"));

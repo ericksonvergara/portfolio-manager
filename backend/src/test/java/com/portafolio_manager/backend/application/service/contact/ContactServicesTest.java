@@ -50,7 +50,7 @@ class ContactServicesTest {
         when(rateLimiter.tryAcquire("203.0.113.7")).thenReturn(true);
         when(repository.save(DRAFT, NOW)).thenReturn(SAVED);
         when(profileRepository.find()).thenReturn(Optional.of(new Profile(
-                "Erickson", "Titular", "Presentación", null, "contacto@example.com", null, List.of())));
+                "Erickson", "Titular", null, "Presentación", null, "contacto@example.com", null, List.of(), false, null, null)));
 
         assertThat(send.execute(SUBMISSION)).isEqualTo(SAVED);
         verify(notifier).notifyNewMessage(SAVED, "contacto@example.com");

@@ -4,6 +4,7 @@ import com.portafolio_manager.backend.application.port.out.technology.Technology
 import com.portafolio_manager.backend.domain.technology.AdminTechnology;
 import com.portafolio_manager.backend.domain.technology.DuplicateTechnologyNameException;
 import com.portafolio_manager.backend.domain.technology.TechnologyCategory;
+import com.portafolio_manager.backend.domain.technology.TechnologyLevel;
 import com.portafolio_manager.backend.domain.technology.TechnologyDraft;
 import com.portafolio_manager.backend.domain.technology.TechnologyInUseException;
 import com.portafolio_manager.backend.domain.technology.TechnologyNotFoundException;
@@ -27,8 +28,8 @@ import static org.mockito.Mockito.when;
  */
 class TechnologyAdminServicesTest {
 
-    private static final TechnologyDraft DRAFT = new TechnologyDraft("Kotlin", TechnologyCategory.BACKEND, 3);
-    private static final AdminTechnology KOTLIN = new AdminTechnology(9L, "Kotlin", TechnologyCategory.BACKEND, 3, 0);
+    private static final TechnologyDraft DRAFT = new TechnologyDraft("Kotlin", TechnologyCategory.BACKEND, TechnologyLevel.BASIC, 3);
+    private static final AdminTechnology KOTLIN = new AdminTechnology(9L, "Kotlin", TechnologyCategory.BACKEND, TechnologyLevel.BASIC, 3, 0);
 
     private final TechnologyRepositoryPort repository = mock(TechnologyRepositoryPort.class);
 
@@ -77,7 +78,7 @@ class TechnologyAdminServicesTest {
 
         // RN005: the projects would be left without it
         when(repository.findForAdmin(1L)).thenReturn(Optional.of(
-                new AdminTechnology(1L, "Java", TechnologyCategory.BACKEND, 1, 3)));
+                new AdminTechnology(1L, "Java", TechnologyCategory.BACKEND, null, 1, 3)));
         assertThatThrownBy(() -> new DeleteTechnologyService(repository).execute(1L))
                 .isInstanceOf(TechnologyInUseException.class)
                 .hasMessageContaining("used by 3 project(s)");

@@ -19,8 +19,8 @@ const api = vi.hoisted(() => ({
 }))
 
 const TECHNOLOGIES: Technology[] = [
-  { id: 1, name: 'Java', category: 'BACKEND' },
-  { id: 2, name: 'React', category: 'FRONTEND' },
+  { id: 1, name: 'Java', category: 'BACKEND', level: null },
+  { id: 2, name: 'React', category: 'FRONTEND', level: null },
 ]
 
 const PROJECT: AdminProject = {

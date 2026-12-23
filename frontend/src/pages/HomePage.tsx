@@ -1,12 +1,15 @@
 import {
   AboutSection,
+  ContactCta,
   ContactSection,
   HeroSection,
-  LandingFooter,
-  LandingHeader,
   PortfolioSection,
   TechnologiesSection,
 } from '../features/landing/LandingSections'
+import {
+  LandingFooter,
+  LandingHeader,
+} from '../features/landing/LandingNavigation'
 import { useLandingContent } from '../features/landing/useLandingContent'
 import { useRegisterVisit } from '../features/landing/useRegisterVisit'
 
@@ -19,8 +22,8 @@ export function HomePage() {
 
   if (content.status === 'loading') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950">
-        <p role="status" className="text-sm text-slate-400">
+      <main className="site-backdrop flex min-h-screen items-center justify-center">
+        <p role="status" className="text-sm text-ink-300">
           Cargando portafolio...
         </p>
       </main>
@@ -29,15 +32,15 @@ export function HomePage() {
 
   if (content.status === 'error') {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 px-4 text-center">
-        <p role="alert" className="text-slate-300">
+      <main className="site-backdrop flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
+        <p role="alert" className="text-ink-200">
           No se pudo cargar el portafolio. Revisa tu conexión e inténtalo de
           nuevo.
         </p>
         <button
           type="button"
           onClick={content.retry}
-          className="rounded-lg bg-sky-600 px-4 py-2 font-semibold text-white transition hover:bg-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+          className="btn btn-primary px-4 py-2"
         >
           Reintentar
         </button>
@@ -49,14 +52,19 @@ export function HomePage() {
   const owner = profile?.fullName ?? DEFAULT_BRAND
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200">
+    <div className="site-backdrop min-h-screen">
       <LandingHeader brand={owner} />
       <main id="contenido">
-        <HeroSection profile={profile} />
+        <HeroSection
+          profile={profile}
+          projectCount={projects.length}
+          technologyCount={technologies.length}
+        />
         {profile && <AboutSection profile={profile} />}
         <TechnologiesSection technologies={technologies} />
         <PortfolioSection projects={projects} />
         {profile && <ContactSection profile={profile} />}
+        {profile && <ContactCta />}
       </main>
       <LandingFooter owner={owner} />
     </div>

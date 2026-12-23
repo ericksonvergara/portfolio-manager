@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.util.unit.DataSize;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -50,6 +51,21 @@ class LocalImageStorageTest {
             assertThat(files).isEmpty();
         }
         Files.delete(outside);
+    }
+
+    @Test
+    void shouldStoreAndDeleteAPdf() throws Exception {
+        LocalImageStorage storage = storage();
+        byte[] pdf = "%PDF-1.7".getBytes(StandardCharsets.US_ASCII);
+
+        String url = storage.storePdf(pdf);
+
+        assertThat(url).matches("/uploads/[0-9a-f-]{36}\\.pdf");
+        assertThat(Files.readAllBytes(dir.resolve(url.substring("/uploads/".length())))).isEqualTo(pdf);
+        storage.delete(url);
+        try (var files = Files.list(dir)) {
+            assertThat(files).isEmpty();
+        }
     }
 
     private LocalImageStorage storage() {

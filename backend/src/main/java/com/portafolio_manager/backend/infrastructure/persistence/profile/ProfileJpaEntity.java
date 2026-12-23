@@ -39,6 +39,9 @@ public class ProfileJpaEntity {
     @Column(nullable = false, length = 150)
     private String headline;
 
+    @Column(length = 200)
+    private String summary;
+
     @Column(nullable = false, length = 2000)
     private String about;
 
@@ -50,6 +53,15 @@ public class ProfileJpaEntity {
 
     @Column(length = 100)
     private String location;
+
+    @Column(nullable = false)
+    private boolean available;
+
+    @Column(name = "cv_url", length = 500)
+    private String cvUrl;
+
+    @Column(name = "career_start_year")
+    private Integer careerStartYear;
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
@@ -71,9 +83,12 @@ public class ProfileJpaEntity {
     void apply(ProfileDraft draft) {
         fullName = draft.fullName();
         headline = draft.headline();
+        summary = draft.summary();
         about = draft.about();
         email = draft.email();
         location = draft.location();
+        available = draft.available();
+        careerStartYear = draft.careerStartYear();
         updatedAt = Instant.now();
 
         // Links are updated in place by platform: removing and re-inserting one would break the unique
@@ -99,12 +114,21 @@ public class ProfileJpaEntity {
         updatedAt = Instant.now();
     }
 
+    void setCvUrl(String cvUrl) {
+        this.cvUrl = cvUrl;
+        updatedAt = Instant.now();
+    }
+
     public String getFullName() {
         return fullName;
     }
 
     public String getHeadline() {
         return headline;
+    }
+
+    public String getSummary() {
+        return summary;
     }
 
     public String getAbout() {
@@ -121,6 +145,18 @@ public class ProfileJpaEntity {
 
     public String getLocation() {
         return location;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public String getCvUrl() {
+        return cvUrl;
+    }
+
+    public Integer getCareerStartYear() {
+        return careerStartYear;
     }
 
     public List<SocialLinkJpaEntity> getSocialLinks() {

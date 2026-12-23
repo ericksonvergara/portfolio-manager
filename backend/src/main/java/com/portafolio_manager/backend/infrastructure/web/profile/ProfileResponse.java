@@ -15,6 +15,10 @@ public record ProfileResponse(
         @Schema(description = "Titular profesional", example = "Desarrollador Full Stack")
         String headline,
 
+        @Schema(description = "Resumen corto para la presentación; puede ser nulo", nullable = true,
+                example = "Construyo aplicaciones web de extremo a extremo con Java, Spring Boot y React.")
+        String summary,
+
         @Schema(description = "Presentación personal")
         String about,
 
@@ -28,18 +32,31 @@ public record ProfileResponse(
         String location,
 
         @Schema(description = "Redes sociales en orden de aparición")
-        List<SocialLinkResponse> socialLinks
+        List<SocialLinkResponse> socialLinks,
+
+        @Schema(description = "Disponible para nuevos proyectos: muestra la etiqueta en la presentación", example = "true")
+        boolean available,
+
+        @Schema(description = "URL del CV en PDF; puede ser nula", example = "/uploads/cv.pdf", nullable = true)
+        String cvUrl,
+
+        @Schema(description = "Año de inicio de la carrera; puede ser nulo", example = "2019", nullable = true)
+        Integer careerStartYear
 ) {
 
     public static ProfileResponse from(Profile profile) {
         return new ProfileResponse(
                 profile.fullName(),
                 profile.headline(),
+                profile.summary(),
                 profile.about(),
                 profile.photoUrl(),
                 profile.email(),
                 profile.location(),
-                profile.socialLinks().stream().map(SocialLinkResponse::from).toList()
+                profile.socialLinks().stream().map(SocialLinkResponse::from).toList(),
+                profile.available(),
+                profile.cvUrl(),
+                profile.careerStartYear()
         );
     }
 
